@@ -32,17 +32,102 @@
     <div class="toolbar">
       <div class="search-box">
         <span>⌕</span>
-        <input
-          type="text"
-          placeholder="Buscar cancha..."
-          [(ngModel)]="busqueda"
-          (input)="filtrar()">
+        <input type="text" placeholder="Buscar cancha..." [(ngModel)]="busqueda" (input)="filtrar()">
       </div>
 
-      <button class="btn-refresh" (click)="cargar()" [disabled]="cargando">
-        ↻ Actualizar
-      </button>
+      <div class="toolbar-actions">
+        <button class="btn-consultar" (click)="abrirConsultaGeneral()">
+          ☰ Consultar
+        </button>
+
+        <button class="btn-refresh" (click)="cargar()" [disabled]="cargando">
+          ↻ Actualizar
+        </button>
+      </div>
     </div>
+
+
+    <!-- MODAL DE CONSULTA GENERAL -->
+    <div class="modal-overlay" *ngIf="mostrarModalConsultaGeneral" (click)="cerrarConsultaGeneral()">
+
+      <section class="modal modal-consulta-general" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+
+        <div class="detail-icon">▤</div>
+
+        <h2>Consultar canchas</h2>
+
+        <p class="consulta-descripcion">
+          Información general de las canchas registradas.
+        </p>
+
+        <div class="consulta-filtros">
+
+          <input type="text" placeholder="Buscar cancha..." [(ngModel)]="busquedaConsulta">
+
+          <select [(ngModel)]="filtroEstadoConsulta">
+            <option value="">Todos los estados</option>
+            <option value="DISPONIBLE">Disponible</option>
+            <option value="MANTENIMIENTO">Mantenimiento</option>
+          </select>
+
+        </div>
+
+
+        <div class="consulta-tabla-contenedor">
+
+          <table class="consulta-tabla">
+
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>CANCHA</th>
+                <th>TARIFA</th>
+                <th>ESTADO</th>
+                <th>RESERVAS HISTÓRICAS</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let cancha of canchasConsultaFiltradas">
+                <td>{{ cancha.idCancha }}</td>
+                <td>{{ cancha.nombre }}</td>
+                <td>S/ {{ cancha.precioHora | number:'1.2-2' }}</td>
+                <td>
+                  <span class="status" [class.available]="cancha.estado === 'DISPONIBLE'"
+                    [class.maintenance]="cancha.estado === 'MANTENIMIENTO'">
+
+                    {{ cancha.estado === 'DISPONIBLE' ? 'Disponible' : 'Mantenimiento' }}
+
+                  </span>
+                </td>
+                <td>{{ cancha.totalReservas ?? 0 }}</td>
+              </tr>
+
+              <tr *ngIf="canchasConsultaFiltradas.length === 0">
+                <td colspan="5" class="empty">
+                  No se encontraron canchas.
+                </td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="consulta-footer">
+          Total de canchas: <strong>{{ canchasConsultaFiltradas.length }}</strong>
+        </div>
+
+        <button class="btn-confirm close-detail" (click)="cerrarConsultaGeneral()">
+          Cerrar
+        </button>
+
+      </section>
+    </div>
+
+
 
     <div class="message error" *ngIf="mensaje">
       {{ mensaje }}
@@ -75,34 +160,23 @@
             </td>
 
             <td>
-              <span
-                class="status"
-                [class.available]="cancha.estado === 'DISPONIBLE'"
+              <span class="status" [class.available]="cancha.estado === 'DISPONIBLE'"
                 [class.maintenance]="cancha.estado === 'MANTENIMIENTO'">
                 {{ cancha.estado === 'DISPONIBLE' ? 'Disponible' : 'Mantenimiento' }}
               </span>
             </td>
-
+            
             <td>
               <div class="actions">
-                <button
-                  class="action-btn view"
-                  title="Consultar"
-                  (click)="consultar(cancha)">
+                <button class="action-btn view" title="Consultar" (click)="consultar(cancha)">
                   Ver
                 </button>
 
-                <button
-                  class="action-btn edit"
-                  title="Modificar"
-                  (click)="modificar(cancha)">
+                <button class="action-btn edit" title="Modificar" (click)="modificar(cancha)">
                   Editar
                 </button>
 
-                <button
-                  class="action-btn delete"
-                  title="Eliminar"
-                  (click)="abrirModalEliminar(cancha)">
+                <button class="action-btn delete" title="Eliminar" (click)="abrirModalEliminar(cancha)">
                   Eliminar
                 </button>
               </div>
@@ -127,16 +201,9 @@
 </div>
 
 <!-- MODAL DE ELIMINACIÓN -->
-<div
-  class="modal-overlay"
-  *ngIf="mostrarModalEliminar"
-  (click)="cerrarModalEliminar()">
+<div class="modal-overlay" *ngIf="mostrarModalEliminar" (click)="cerrarModalEliminar()">
 
-  <section
-    class="modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="delete-title"
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-title"
     (click)="$event.stopPropagation()">
 
     <div class="warning-icon">!</div>
@@ -153,17 +220,11 @@
     </span>
 
     <div class="modal-actions">
-      <button
-        class="btn-cancel"
-        [disabled]="eliminando"
-        (click)="cerrarModalEliminar()">
+      <button class="btn-cancel" [disabled]="eliminando" (click)="cerrarModalEliminar()">
         Cancelar
       </button>
 
-      <button
-        class="btn-confirm"
-        [disabled]="eliminando"
-        (click)="confirmarEliminacion()">
+      <button class="btn-confirm" [disabled]="eliminando" (click)="confirmarEliminacion()">
         {{ eliminando ? 'Eliminando...' : 'Eliminar' }}
       </button>
     </div>
@@ -171,16 +232,9 @@
 </div>
 
 <!-- MODAL DE CONSULTA -->
-<div
-  class="modal-overlay"
-  *ngIf="mostrarModalConsulta"
-  (click)="cerrarConsulta()">
+<div class="modal-overlay" *ngIf="mostrarModalConsulta" (click)="cerrarConsulta()">
 
-  <section
-    class="modal detail-modal"
-    role="dialog"
-    aria-modal="true"
-    (click)="$event.stopPropagation()">
+  <section class="modal detail-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
 
     <div class="detail-icon">▣</div>
 
@@ -204,6 +258,11 @@
     <div class="detail-row">
       <span>Estado</span>
       <strong>{{ canchaConsultada?.estado }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Reservas históricas</span>
+      <strong>{{ canchaConsultada?.totalReservas ?? 0 }}</strong>
     </div>
 
     <button class="btn-confirm close-detail" (click)="cerrarConsulta()">

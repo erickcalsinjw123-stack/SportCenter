@@ -1,57 +1,282 @@
-<div class="clientes-container">
-  <div class="encabezado">
+
+<div class="main-content">
+
+  <header class="topbar">
     <div>
+      <span class="breadcrumb">Recepción / Clientes</span>
       <h1>Gestión de Clientes</h1>
       <p>Administra los clientes registrados en SportCenter.</p>
     </div>
 
-    <button class="btn-agregar" (click)="agregar()">
-      + Nuevo cliente
+    <div class="user-info">
+      <div class="user-avatar">R</div>
+      <div>
+        <strong>Recepcionista</strong>
+        <small>Sport Center</small>
+      </div>
+    </div>
+  </header>
+
+  <section class="content-card">
+
+    <div class="section-header">
+      <div>
+        <h2>Listado de clientes</h2>
+        <p>Consulta, registra y administra tus clientes.</p>
+      </div>
+
+      <button class="btn btn-add" (click)="agregar()">
+        <span>＋</span> Nuevo cliente
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          type="text"
+          placeholder="Buscar por nombre, teléfono o correo..."
+          [(ngModel)]="busqueda"
+          (input)="filtrar()">
+      </div>
+
+      <div class="toolbar-actions">
+        <button class="btn-consultar" (click)="abrirConsultaGeneral()">
+          ☰ Consultar
+        </button>
+
+        <button class="btn-refresh" (click)="cargar()" [disabled]="cargando">
+          ↻ Actualizar
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL DE CONSULTA GENERAL -->
+    <div class="modal-overlay"
+      *ngIf="mostrarModalConsultaGeneral"
+      (click)="cerrarConsultaGeneral()">
+
+      <section class="modal modal-consulta-general"
+        role="dialog"
+        aria-modal="true"
+        (click)="$event.stopPropagation()">
+
+        <div class="detail-icon">▤</div>
+
+        <h2>Consultar clientes</h2>
+
+        <p class="consulta-descripcion">
+          Información general de los clientes registrados.
+        </p>
+
+        <div class="consulta-filtros">
+          <input
+            type="text"
+            placeholder="Buscar por nombre, apellido, teléfono o correo..."
+            [(ngModel)]="busquedaConsulta">
+        </div>
+
+        <div class="consulta-tabla-contenedor">
+          <table class="consulta-tabla">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>NOMBRE</th>
+                <th>APELLIDO</th>
+                <th>TELÉFONO</th>
+                <th>CORREO</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let cliente of clientesConsultaFiltrados">
+                <td>{{ cliente.idCliente }}</td>
+                <td>{{ cliente.nombre }}</td>
+                <td>{{ cliente.apellido }}</td>
+                <td>{{ cliente.telefono }}</td>
+                <td>{{ cliente.email }}</td>
+              </tr>
+
+              <tr *ngIf="clientesConsultaFiltrados.length === 0">
+                <td colspan="5" class="empty">
+                  No se encontraron clientes.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="consulta-footer">
+          Total de clientes:
+          <strong>{{ clientesConsultaFiltrados.length }}</strong>
+        </div>
+
+        <button class="btn-confirm close-detail"
+          (click)="cerrarConsultaGeneral()">
+          Cerrar
+        </button>
+
+      </section>
+    </div>
+
+    <div class="message error" *ngIf="mensaje">
+      {{ mensaje }}
+    </div>
+
+    <div class="loading" *ngIf="cargando">
+      Cargando clientes...
+    </div>
+
+    <div class="table-container" *ngIf="!cargando">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>NOMBRE</th>
+            <th>APELLIDO</th>
+            <th>TELÉFONO</th>
+            <th>CORREO ELECTRÓNICO</th>
+            <th>ACCIONES</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let cliente of clientesFiltrados">
+            <td class="id-cell">{{ cliente.idCliente }}</td>
+            <td class="name-cell">{{ cliente.nombre }}</td>
+            <td>{{ cliente.apellido }}</td>
+            <td>{{ cliente.telefono }}</td>
+            <td>{{ cliente.email }}</td>
+
+            <td>
+              <div class="actions">
+                <button
+                  class="action-btn view"
+                  title="Consultar"
+                  (click)="consultar(cliente)">
+                  Ver
+                </button>
+
+                <button
+                  class="action-btn edit"
+                  title="Modificar"
+                  (click)="modificar(cliente)">
+                  Editar
+                </button>
+
+                <button
+                  class="action-btn delete"
+                  title="Eliminar"
+                  (click)="abrirModalEliminar(cliente)">
+                  Eliminar
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="clientesFiltrados.length === 0">
+            <td colspan="6" class="empty">
+              No se encontraron clientes.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      Total de clientes:
+      <strong>{{ clientesFiltrados.length }}</strong>
+    </div>
+
+  </section>
+</div>
+
+<!-- MODAL DE ELIMINACIÓN -->
+<div class="modal-overlay"
+  *ngIf="mostrarModalEliminar"
+  (click)="cerrarModalEliminar()">
+
+  <section class="modal"
+    role="dialog"
+    aria-modal="true"
+    (click)="$event.stopPropagation()">
+
+    <div class="warning-icon">!</div>
+
+    <h2>Eliminar cliente</h2>
+
+    <p>
+      ¿Está seguro de eliminar al cliente
+      <strong>{{ clienteSeleccionado?.nombre }}
+        {{ clienteSeleccionado?.apellido }}</strong>?
+    </p>
+
+    <span class="warning-text">
+      Esta acción no se puede deshacer.
+    </span>
+
+    <div class="modal-actions">
+      <button
+        class="btn-cancel"
+        [disabled]="eliminando"
+        (click)="cerrarModalEliminar()">
+        Cancelar
+      </button>
+
+      <button
+        class="btn-confirm"
+        [disabled]="eliminando"
+        (click)="confirmarEliminacion()">
+        {{ eliminando ? 'Eliminando...' : 'Eliminar' }}
+      </button>
+    </div>
+
+  </section>
+</div>
+
+<!-- MODAL DE CONSULTA INDIVIDUAL -->
+<div class="modal-overlay"
+  *ngIf="mostrarModalConsulta"
+  (click)="cerrarConsulta()">
+
+  <section class="modal detail-modal"
+    role="dialog"
+    aria-modal="true"
+    (click)="$event.stopPropagation()">
+
+    <div class="detail-icon">▣</div>
+
+    <h2>Detalle del cliente</h2>
+
+    <div class="detail-row">
+      <span>ID</span>
+      <strong>{{ clienteConsultado?.idCliente }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Nombre</span>
+      <strong>{{ clienteConsultado?.nombre }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Apellido</span>
+      <strong>{{ clienteConsultado?.apellido }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Teléfono</span>
+      <strong>{{ clienteConsultado?.telefono }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Correo electrónico</span>
+      <strong>{{ clienteConsultado?.email }}</strong>
+    </div>
+
+    <button class="btn-confirm close-detail"
+      (click)="cerrarConsulta()">
+      Cerrar
     </button>
-  </div>
 
-  <div class="barra-busqueda">
-    <input
-      type="text"
-      placeholder="Buscar por nombre, teléfono o correo..."
-      [(ngModel)]="busqueda"
-      (ngModelChange)="filtrar()"
-    >
-  </div>
-
-  <p class="mensaje" *ngIf="mensaje">{{ mensaje }}</p>
-  <p *ngIf="cargando">Cargando clientes...</p>
-
-  <div class="tabla-container" *ngIf="!cargando">
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Nombre</th>
-          <th>Apellido</th>
-          <th>Teléfono</th>
-          <th>Correo electrónico</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        <tr *ngFor="let cliente of clientesFiltrados">
-          <td>{{ cliente.idCliente }}</td>
-          <td>{{ cliente.nombre }}</td>
-          <td>{{ cliente.apellido }}</td>
-          <td>{{ cliente.telefono }}</td>
-          <td>{{ cliente.email }}</td>
-          <td class="acciones">
-            <button (click)="modificar(cliente)">Editar</button>
-            <button class="btn-eliminar" (click)="eliminar(cliente)">Eliminar</button>
-          </td>
-        </tr>
-
-        <tr *ngIf="clientesFiltrados.length === 0">
-          <td colspan="6">No se encontraron clientes.</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  </section>
 </div>

@@ -582,3 +582,153 @@ tbody tr:hover {
     width: 100%;
   }
 }
+
+/* BOTONES DE LA BARRA */
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-consultar {
+  padding: 9px 14px;
+  border: 1px solid #176327;
+  border-radius: 6px;
+  background: #e7f2e9;
+  color: #176327;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.btn-consultar:hover {
+  background: #d8ebdc;
+}
+
+/* MODAL DE CONSULTA GENERAL */
+
+.modal-consulta-general {
+  max-width: 750px;
+  text-align: center;
+}
+
+.consulta-descripcion {
+  margin-bottom: 20px !important;
+}
+
+.consulta-tabla-contenedor {
+  width: 100%;
+  max-height: 350px;
+  overflow: auto;
+}
+
+.consulta-tabla {
+  width: 100%;
+  min-width: 500px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.consulta-tabla thead {
+  background: #176327;
+  color: white;
+}
+
+.consulta-tabla th {
+  padding: 13px 10px;
+  font-size: 11px;
+}
+
+.consulta-tabla td {
+  padding: 13px 10px;
+  border-bottom: 1px solid #edf1ed;
+  font-size: 12px;
+}
+
+.consulta-footer {
+  margin-top: 15px;
+  text-align: right;
+  color: #718076;
+  font-size: 12px;
+}
+
+/* FILTROS DEL MODAL DE CONSULTA */
+
+.consulta-filtros {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.consulta-filtros input,
+.consulta-filtros select {
+  padding: 11px 13px;
+  border: 1px solid #dce5dd;
+  border-radius: 7px;
+  outline: none;
+  font-size: 13px;
+  background: white;
+  color: #344238;
+}
+
+.consulta-filtros input {
+  flex: 1;
+}
+
+.consulta-filtros select {
+  width: 200px;
+}
+
+.consulta-filtros input:focus,
+.consulta-filtros select:focus {
+  border-color: #176327;
+}
+
+@media (max-width: 600px) {
+  .consulta-filtros {
+    flex-direction: column;
+  }
+
+  .consulta-filtros select {
+    width: 100%;
+  }
+}
+
+.consulta-tabla {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.consulta-tabla th,
+.consulta-tabla td {
+  padding: 14px 12px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+/* Distribución de las columnas */
+.consulta-tabla th:nth-child(1),
+.consulta-tabla td:nth-child(1) {
+  width: 10%;
+}
+
+.consulta-tabla th:nth-child(2),
+.consulta-tabla td:nth-child(2) {
+  width: 25%;
+}
+
+.consulta-tabla th:nth-child(3),
+.consulta-tabla td:nth-child(3) {
+  width: 18%;
+}
+
+.consulta-tabla th:nth-child(4),
+.consulta-tabla td:nth-child(4) {
+  width: 22%;
+}
+
+.consulta-tabla th:nth-child(5),
+.consulta-tabla td:nth-child(5) {
+  width: 25%;
+}

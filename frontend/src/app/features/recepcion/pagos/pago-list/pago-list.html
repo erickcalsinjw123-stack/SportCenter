@@ -48,7 +48,6 @@
         <thead>
           <tr>
             <th>Código</th>
-            <th>Reserva</th>
             <th>Cliente</th>
             <th>Cancha</th>
             <th>Monto</th>
@@ -63,8 +62,6 @@
           <tr *ngFor="let pago of pagosFiltrados">
 
             <td>#{{ pago.idPago }}</td>
-
-            <td>#{{ pago.idReserva }}</td>
 
             <td>{{ pago.nombreCliente }}</td>
 

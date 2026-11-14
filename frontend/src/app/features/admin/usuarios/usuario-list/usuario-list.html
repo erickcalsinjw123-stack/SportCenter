@@ -13,12 +13,7 @@
 
   <div class="filtros">
 
-    <input
-      type="text"
-      placeholder="Buscar por nombre de usuario..."
-      [(ngModel)]="busqueda"
-      (input)="filtrar()"
-    >
+    <input type="text" placeholder="Buscar por nombre de usuario..." [(ngModel)]="busqueda" (input)="filtrar()">
 
     <select [(ngModel)]="filtroRol" (change)="filtrar()">
       <option value="">Todos los roles</option>
@@ -69,11 +64,8 @@
           </td>
 
           <td>
-            <span
-              class="estado"
-              [class.activo]="usuario.estado === 'ACTIVO'"
-              [class.inactivo]="usuario.estado === 'INACTIVO'"
-            >
+            <span class="estado" [class.activo]="usuario.estado === 'ACTIVO'"
+              [class.inactivo]="usuario.estado === 'INACTIVO'">
               {{ usuario.estado }}
             </span>
           </td>
@@ -85,17 +77,19 @@
           <td>
             <div class="acciones">
 
-              <button
-                class="btn-editar"
-                (click)="editar(usuario)"
-              >
+              <button class="btn-editar" (click)="editar(usuario)">
                 Editar
               </button>
 
-              <button
-                class="btn-eliminar"
-                (click)="eliminar(usuario)"
-              >
+              <button *ngIf="usuario.estado === 'ACTIVO'" class="btn-desactivar" (click)="cambiarEstado(usuario)">
+                Desactivar
+              </button>
+
+              <button *ngIf="usuario.estado === 'INACTIVO'" class="btn-activar" (click)="cambiarEstado(usuario)">
+                Activar
+              </button>
+
+              <button class="btn-eliminar" (click)="eliminar(usuario)">
                 Eliminar
               </button>
 

@@ -115,9 +115,26 @@ td {
   color: #a33131;
 }
 
+.btn-desactivar:hover {
+  background: #f8d1d1;
+}
+
 .btn-activar {
   background: #e2f4e8;
   color: #267344;
+}
+
+.btn-activar:hover {
+  background: #ccebd6;
+}
+
+.btn-eliminar {
+  background: #eeeeee;
+  color: #333333;
+}
+
+.btn-eliminar:hover {
+  background: #dddddd;
 }
 
 .sin-resultados,

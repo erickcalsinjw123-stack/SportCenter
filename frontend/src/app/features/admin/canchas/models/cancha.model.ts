@@ -3,6 +3,7 @@ export interface Cancha {
   nombre: string;
   precioHora: number;
   estado: 'DISPONIBLE' | 'MANTENIMIENTO';
+  totalReservas?: number;
 }
 
 export interface CanchaRequest {

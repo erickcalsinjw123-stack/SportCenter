@@ -21,9 +21,97 @@ export class ClienteList implements OnInit {
 
   clientes: Cliente[] = [];
   clientesFiltrados: Cliente[] = [];
+
   busqueda = '';
   cargando = false;
   mensaje = '';
+
+  // Modal de consulta general
+  mostrarModalConsultaGeneral = false;
+  busquedaConsulta = '';
+
+  get clientesConsultaFiltrados(): Cliente[] {
+    const texto = this.busquedaConsulta.trim().toLowerCase();
+
+    return this.clientes.filter(cliente =>
+      `${cliente.idCliente} ${cliente.nombre} ${cliente.apellido} ${cliente.telefono} ${cliente.email}`
+        .toLowerCase()
+        .includes(texto)
+    );
+  }
+
+  abrirConsultaGeneral(): void {
+    this.busquedaConsulta = '';
+    this.mostrarModalConsultaGeneral = true;
+  }
+
+  cerrarConsultaGeneral(): void {
+    this.mostrarModalConsultaGeneral = false;
+  }
+
+  // Modal de consulta individual
+  mostrarModalConsulta = false;
+  clienteConsultado: Cliente | null = null;
+
+  consultar(cliente: Cliente): void {
+    this.clienteConsultado = cliente;
+    this.mostrarModalConsulta = true;
+  }
+
+  cerrarConsulta(): void {
+    this.mostrarModalConsulta = false;
+    this.clienteConsultado = null;
+  }
+
+  // Modal de eliminación
+  mostrarModalEliminar = false;
+  clienteSeleccionado: Cliente | null = null;
+  eliminando = false;
+
+  abrirModalEliminar(cliente: Cliente): void {
+    this.clienteSeleccionado = cliente;
+    this.mostrarModalEliminar = true;
+  }
+
+  cerrarModalEliminar(): void {
+    if (this.eliminando) return;
+
+    this.mostrarModalEliminar = false;
+    this.clienteSeleccionado = null;
+  }
+
+  confirmarEliminacion(): void {
+    if (!this.clienteSeleccionado || this.eliminando) return;
+
+    this.eliminando = true;
+    const id = this.clienteSeleccionado.idCliente;
+
+    this.service.eliminar(id).subscribe({
+      next: () => {
+        this.mensaje = 'Cliente eliminado correctamente.';
+
+        this.mostrarModalEliminar = false;
+        this.clienteSeleccionado = null;
+        this.eliminando = false;
+
+        this.cargar();
+      },
+      error: error => {
+        if (error.status === 409) {
+          this.mensaje =
+            'No se puede eliminar este cliente porque tiene reservas registradas.';
+        } else if (error.status === 404) {
+          this.mensaje = 'El cliente ya no existe.';
+        } else {
+          this.mensaje =
+            'No se pudo eliminar el cliente. Inténtalo nuevamente.';
+        }
+
+        this.eliminando = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.cargar();
@@ -52,8 +140,9 @@ export class ClienteList implements OnInit {
     const texto = this.busqueda.toLowerCase().trim();
 
     this.clientesFiltrados = this.clientes.filter(c =>
-      `${c.nombre} ${c.apellido} ${c.telefono} ${c.email}`
-        .toLowerCase().includes(texto)
+      `${c.nombre} ${c.apellido} ${c.telefono} ${c.email} ${c.idCliente}`
+        .toLowerCase()
+        .includes(texto)
     );
   }
 
@@ -63,32 +152,5 @@ export class ClienteList implements OnInit {
 
   modificar(cliente: Cliente): void {
     this.router.navigate(['/recepcion/clientes/editar', cliente.idCliente]);
-  }
-
-  eliminar(cliente: Cliente): void {
-    if (!confirm(`¿Deseas eliminar al cliente ${cliente.nombre} ${cliente.apellido}?`)) {
-      return;
-    }
-
-    this.mensaje = '';
-
-    this.service.eliminar(cliente.idCliente).subscribe({
-      next: () => {
-        this.mensaje = 'Cliente eliminado correctamente.';
-        this.cargar();
-      },
-      error: error => {
-        if (error.status === 409) {
-          this.mensaje =
-            'No se puede eliminar este cliente porque tiene reservas registradas.';
-        } else if (error.status === 404) {
-          this.mensaje = 'El cliente ya no existe.';
-        } else {
-          this.mensaje = 'No se pudo eliminar el cliente. Inténtalo nuevamente.';
-        }
-
-        this.cdr.markForCheck();
-      }
-    });
   }
 }

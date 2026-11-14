@@ -78,6 +78,44 @@ export class UsuarioList implements OnInit {
     this.router.navigate(['/admin/usuarios/editar', usuario.idUsuario]);
   }
 
+  cambiarEstado(usuario: Usuario): void {
+
+    const nuevoEstado: 'ACTIVO' | 'INACTIVO' =
+      usuario.estado === 'ACTIVO' ? 'INACTIVO' : 'ACTIVO';
+
+    const accion = nuevoEstado === 'INACTIVO' ? 'desactivar' : 'activar';
+
+    const confirmar = confirm(
+      `¿Estás seguro de ${accion} al usuario "${usuario.nombreUsuario}"?`
+    );
+
+    if (!confirmar) return;
+
+    this.mensaje = '';
+
+    this.service.cambiarEstado(usuario.idUsuario, nuevoEstado).subscribe({
+
+      next: () => {
+        this.mensaje = nuevoEstado === 'INACTIVO'
+          ? 'Usuario desactivado correctamente.'
+          : 'Usuario activado correctamente.';
+
+        this.cargar();
+      },
+
+      error: error => {
+        console.error('Error al cambiar estado:', error);
+
+        this.mensaje =
+          error.error?.detail ||
+          'No se pudo cambiar el estado del usuario.';
+
+        this.cdr.markForCheck();
+      }
+
+    });
+  }
+
   eliminar(usuario: Usuario): void {
 
     const confirmar = confirm(

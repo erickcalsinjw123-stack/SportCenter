@@ -25,11 +25,41 @@ export class CanchaList implements OnInit {
   busqueda = '';
 
   mostrarModalEliminar = false;
+
+  busquedaConsulta = '';
+  filtroEstadoConsulta = '';
+
+  get canchasConsultaFiltradas(): Cancha[] {
+    const texto = this.busquedaConsulta.trim().toLowerCase();
+
+    return this.canchas.filter(cancha => {
+      const coincideBusqueda =
+        cancha.nombre.toLowerCase().includes(texto) ||
+        String(cancha.idCancha).includes(texto);
+
+      const coincideEstado =
+        !this.filtroEstadoConsulta ||
+        cancha.estado === this.filtroEstadoConsulta;
+
+      return coincideBusqueda && coincideEstado;
+    });
+  }
+
   canchaSeleccionada: Cancha | null = null;
   eliminando = false;
 
   mostrarModalConsulta = false;
   canchaConsultada: Cancha | null = null;
+
+  mostrarModalConsultaGeneral = false;
+
+  abrirConsultaGeneral(): void {
+    this.mostrarModalConsultaGeneral = true;
+  }
+
+  cerrarConsultaGeneral(): void {
+    this.mostrarModalConsultaGeneral = false;
+  }
 
   ngOnInit(): void {
     this.cargar();
