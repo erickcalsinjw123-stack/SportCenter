@@ -1,3 +1,4 @@
+
 import {
   Component,
   OnInit,
@@ -33,6 +34,32 @@ export class PagoList implements OnInit {
   cargando = false;
   mensaje = '';
 
+  mostrarModalConsultaGeneral = false;
+  busquedaConsulta = '';
+  filtroEstadoConsulta = '';
+
+  mostrarModalConsulta = false;
+  pagoConsultado: Pago | null = null;
+
+  get pagosConsultaFiltrados(): Pago[] {
+    const texto = this.busquedaConsulta.trim().toLowerCase();
+
+    return this.pagos.filter(pago => {
+      const coincideTexto =
+        String(pago.idPago).includes(texto) ||
+        String(pago.idReserva).includes(texto) ||
+        (pago.nombreCliente || '').toLowerCase().includes(texto) ||
+        (pago.nombreCancha || '').toLowerCase().includes(texto) ||
+        (pago.metodo || '').toLowerCase().includes(texto);
+
+      const coincideEstado =
+        !this.filtroEstadoConsulta ||
+        pago.estado === this.filtroEstadoConsulta;
+
+      return coincideTexto && coincideEstado;
+    });
+  }
+
   ngOnInit(): void {
     this.cargar();
   }
@@ -62,7 +89,6 @@ export class PagoList implements OnInit {
     const texto = this.busqueda.trim().toLowerCase();
 
     this.pagosFiltrados = this.pagos.filter(pago => {
-
       const coincideTexto =
         String(pago.idPago).includes(texto) ||
         String(pago.idReserva).includes(texto) ||
@@ -84,4 +110,15 @@ export class PagoList implements OnInit {
   procesarPago(): void {
     this.registrar();
   }
+
+  abrirConsultaGeneral(): void {
+    this.busquedaConsulta = '';
+    this.filtroEstadoConsulta = '';
+    this.mostrarModalConsultaGeneral = true;
+  }
+
+  cerrarConsultaGeneral(): void {
+    this.mostrarModalConsultaGeneral = false;
+  }
+
 }

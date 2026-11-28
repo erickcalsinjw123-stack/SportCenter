@@ -1,158 +1,804 @@
 <div class="pagina">
 
-  <div class="encabezado">
+  <!-- ENCABEZADO -->
+  <header class="encabezado no-print">
     <div>
-      <h1>Reportes y estadísticas</h1>
-      <p>Consulta el rendimiento y los movimientos del SportCenter.</p>
+      <span class="subtitulo">ADMINISTRACIÓN / REPORTES</span>
+      <h1>Centro de reportes</h1>
+      <p>Consulta las reservas, indicadores de rendimiento y movimientos financieros.</p>
+    </div>
+    <div class="icono-encabezado">
+      <span>R</span>
+    </div>
+  </header>
+
+  <!-- FILTROS -->
+  <section class="panel-filtros no-print">
+    <div class="panel-titulo">
+      <div>
+        <h2>Periodo de consulta</h2>
+        <p>Selecciona las fechas para generar los reportes.</p>
+      </div>
+      <span class="etiqueta">FILTROS</span>
     </div>
 
-    <button class="btn-actualizar" (click)="cargarReportes()">
-      Actualizar información
-    </button>
-  </div>
+    <div class="formulario-filtros">
+      <div class="campo">
+        <label for="fechaInicio">Fecha inicial</label>
+        <input id="fechaInicio" type="date" [(ngModel)]="fechaInicio" [max]="fechaFin || null">
+      </div>
 
-  <div class="filtros">
+      <div class="campo">
+        <label for="fechaFin">Fecha final</label>
+        <input id="fechaFin" type="date" [(ngModel)]="fechaFin" [min]="fechaInicio || null">
+      </div>
 
-    <div class="campo">
-      <label>Fecha inicial</label>
-      <input
-        type="date"
-        [(ngModel)]="fechaInicio"
-        (change)="filtrar()"
-      >
+      <div class="acciones">
+        <button class="btn-consultar" (click)="consultar()" [disabled]="cargando">
+          {{ cargando ? 'Consultando...' : 'Consultar' }}
+        </button>
+
+        <button class="btn-limpiar" (click)="limpiarFiltros()" [disabled]="cargando">
+          Limpiar
+        </button>
+
+        <button class="btn-pdf" (click)="generarPDF()" [disabled]="!consultado || cargando">
+          Generar PDF
+        </button>
+      </div>
     </div>
 
-    <div class="campo">
-      <label>Fecha final</label>
-      <input
-        type="date"
-        [(ngModel)]="fechaFin"
-        (change)="filtrar()"
-      >
+    <div class="error-fecha" *ngIf="errorFecha">
+      {{ errorFecha }}
     </div>
 
-    <button class="btn-limpiar" (click)="limpiarFiltros()">
-      Limpiar filtros
-    </button>
+    <div class="mensaje" *ngIf="mensaje">
+      {{ mensaje }}
+    </div>
+  </section>
 
-  </div>
-
-  <div class="mensaje" *ngIf="mensaje">
-    {{ mensaje }}
-  </div>
-
+  <!-- CARGANDO -->
   <div class="cargando" *ngIf="cargando">
-    Cargando estadísticas...
+    <span class="spinner"></span>
+    <div>
+      <strong>Generando información</strong>
+      <p>Consultando reservas y pagos del sistema.</p>
+    </div>
   </div>
 
-  <ng-container *ngIf="!cargando">
+  <!-- SIN CONSULTA -->
+  <section class="sin-consulta" *ngIf="!consultado && !cargando">
+    <div class="sin-consulta-icono">R</div>
+    <h2>Consulta tus reportes</h2>
+    <p>Selecciona una fecha inicial y una fecha final para visualizar los resultados.</p>
+  </section>
 
-    <h2>Resumen de reservas</h2>
+  <ng-container *ngIf="consultado && !cargando">
 
-    <div class="estadisticas">
-
-      <div class="tarjeta">
-        <span>Total de reservas</span>
-        <strong>{{ totalReservas }}</strong>
+    <!-- RESUMEN GENERAL -->
+    <section class="resumen-principal no-print">
+      <div class="titulo-seccion">
+        <span class="subtitulo">RESUMEN EJECUTIVO</span>
+        <h2>Indicadores generales</h2>
       </div>
 
-      <div class="tarjeta">
-        <span>Confirmadas</span>
-        <strong>{{ reservasConfirmadas }}</strong>
+      <div class="tarjetas-resumen">
+        <article class="tarjeta-resumen">
+          <span>Total de reservas</span>
+          <strong>{{ totalReservas }}</strong>
+          <small>Reservas registradas</small>
+        </article>
+
+        <article class="tarjeta-resumen">
+          <span>Reservas confirmadas</span>
+          <strong>{{ reservasConfirmadas }}</strong>
+          <small>Reservas confirmadas</small>
+        </article>
+
+        <article class="tarjeta-resumen">
+          <span>Reservas canceladas</span>
+          <strong>{{ reservasCanceladas }}</strong>
+          <small>{{ porcentajeCanceladas | number:'1.1-2' }}% del total</small>
+        </article>
+
+        <article class="tarjeta-resumen destacado">
+          <span>Total recaudado</span>
+          <strong>S/ {{ totalRecaudado | number:'1.2-2' }}</strong>
+          <small>Pagos completados</small>
+        </article>
+      </div>
+    </section>
+
+    <!-- NAVEGACIÓN -->
+    <nav class="menu-reportes no-print">
+      <button [class.activa]="seccionActiva === 'general'" (click)="cambiarSeccion('general')">
+        Reservas generales
+      </button>
+
+      <button [class.activa]="seccionActiva === 'indicadores'" (click)="cambiarSeccion('indicadores')">
+        Indicadores
+      </button>
+
+      <button [class.activa]="seccionActiva === 'canceladas'" (click)="cambiarSeccion('canceladas')">
+        Cancelaciones
+      </button>
+
+      <button [class.activa]="seccionActiva === 'financiero'" (click)="cambiarSeccion('financiero')">
+        Financiero
+      </button>
+
+      <button [class.activa]="seccionActiva === 'diasSemana'" (click)="cambiarSeccion('diasSemana')">
+        Máx/Mín/Promedio
+      </button>
+    </nav>
+
+    <!-- ================================= -->
+    <!-- REPORTE 1: GENERAL -->
+    <!-- ================================= -->
+    <section class="reporte-pantalla" [class.activa]="seccionActiva === 'general'" *ngIf="seccionActiva === 'general'">
+
+      <div class="periodo-consultado">
+        <div>
+          <span>PERIODO CONSULTADO</span>
+          <strong>
+            {{ fechaInicio | date:'dd/MM/yyyy' }}
+            al
+            {{ fechaFin | date:'dd/MM/yyyy' }}
+          </strong>
+        </div>
       </div>
 
-      <div class="tarjeta">
-        <span>Canceladas</span>
-        <strong>{{ reservasCanceladas }}</strong>
+      <div class="titulo-reporte">
+        <div>
+          <span class="subtitulo">REPORTE 01</span>
+          <h2>Reporte general de reservas</h2>
+          <p>Listado detallado de las reservas registradas en el periodo.</p>
+        </div>
+        <span class="contador">
+          {{ reservasFiltradas.length }} resultados
+        </span>
       </div>
 
-    </div>
+      <div class="panel-tabla">
+        <div class="filtros-tabla no-print">
+          <div class="campo">
+            <label for="estadoFiltro">Filtrar por estado</label>
+            <select id="estadoFiltro" [(ngModel)]="estadoFiltro">
+              <option value="TODAS">Todos los estados</option>
+              <option value="CONFIRMADA">Confirmadas</option>
+              <option value="PENDIENTE">Pendientes</option>
+              <option value="CANCELADA">Canceladas</option>
+            </select>
+          </div>
 
-    <h2>Resumen financiero</h2>
+          <div class="campo busqueda">
+            <label for="busqueda">Buscar reserva</label>
+            <input id="busqueda" type="text" [(ngModel)]="busqueda" placeholder="Código, cliente o cancha">
+          </div>
+        </div>
 
-    <div class="estadisticas">
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>CÓDIGO</th>
+                <th>CLIENTE</th>
+                <th>CANCHA</th>
+                <th>DEPORTE</th>
+                <th>FECHA Y HORA</th>
+                <th>IMPORTE</th>
+                <th>ESTADO</th>
+              </tr>
+            </thead>
 
-      <div class="tarjeta destacado">
-        <span>Ingresos registrados</span>
-        <strong>S/ {{ ingresosTotales | number:'1.2-2' }}</strong>
+            <tbody>
+              <tr *ngFor="let r of reservasFiltradas">
+                <td>#{{ r.idReserva }}</td>
+                <td>{{ r.nombreCliente }}</td>
+                <td>{{ r.nombreCancha }}</td>
+                <td>{{ r.deporte }}</td>
+                <td>{{ r.fechaInicio | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td class="importe">
+                  S/ {{ r.precioTotal | number:'1.2-2' }}
+                </td>
+                <td>
+                  <span class="estado" [ngClass]="{
+                        'confirmada': r.estado === 'CONFIRMADA',
+                        'pendiente': r.estado === 'PENDIENTE',
+                        'cancelada': r.estado === 'CANCELADA'
+                      }">
+                    {{ r.estado }}
+                  </span>
+                </td>
+              </tr>
+
+              <tr *ngIf="reservasFiltradas.length === 0">
+                <td colspan="7" class="sin-resultados">
+                  No se encontraron reservas.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pie-tabla">
+          Total de registros: {{ reservasFiltradas.length }}
+        </div>
       </div>
 
-      <div class="tarjeta">
-        <span>Total de pagos</span>
-        <strong>{{ totalPagos }}</strong>
+      <div class="estadisticas">
+        <div class="tarjeta">
+          <span>Total de reservas</span>
+          <strong>{{ totalReservas }}</strong>
+        </div>
+        <div class="tarjeta">
+          <span>Reservas confirmadas</span>
+          <strong>{{ reservasConfirmadas }}</strong>
+        </div>
+        <div class="tarjeta">
+          <span>Reservas canceladas</span>
+          <strong>{{ reservasCanceladas }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================= -->
+    <!-- REPORTE 2: INDICADORES -->
+    <!-- ================================= -->
+    <section class="reporte-pantalla" [class.activa]="seccionActiva === 'indicadores'"
+      *ngIf="seccionActiva === 'indicadores'">
+
+      <div class="periodo-consultado">
+        <div>
+          <span>PERIODO CONSULTADO</span>
+          <strong>
+            {{ fechaInicio | date:'dd/MM/yyyy' }}
+            al
+            {{ fechaFin | date:'dd/MM/yyyy' }}
+          </strong>
+        </div>
       </div>
 
-      <div class="tarjeta">
-        <span>Pagos completados</span>
-        <strong>{{ pagosCompletados }}</strong>
+      <div class="titulo-reporte">
+        <div>
+          <span class="subtitulo">REPORTE 02</span>
+          <h2>Indicadores de rendimiento</h2>
+          <p>Análisis detallado del comportamiento de SportCenter.</p>
+        </div>
       </div>
 
-    </div>
+      <!-- RESUMEN DE INDICADORES -->
+      <div class="indicadores-resumen">
+        <article class="indicador-resumen">
+          <span>01. Día de mayor ingreso</span>
+          <strong>{{ diaMayorIngreso }}</strong>
+          <small>S/ {{ montoDiaMayorIngreso | number:'1.2-2' }}</small>
+        </article>
 
-    <h2>Estado de los pagos</h2>
+        <article class="indicador-resumen">
+          <span>02. Cancha más alquilada</span>
+          <strong>{{ canchaMasAlquilada }}</strong>
+          <small>{{ cantidadCanchaMasAlquilada }} reservas confirmadas</small>
+        </article>
 
-    <div class="tabla-contenedor">
-      <table>
-        <thead>
-          <tr>
-            <th>Estado</th>
-            <th>Cantidad</th>
-          </tr>
-        </thead>
+        <article class="indicador-resumen">
+          <span>03. Ingreso promedio</span>
+          <strong>S/ {{ ingresoPromedio | number:'1.2-2' }}</strong>
+          <small>Por pago completado</small>
+        </article>
 
-        <tbody>
-          <tr>
-            <td>Completados</td>
-            <td>{{ pagosCompletados }}</td>
-          </tr>
+        <article class="indicador-resumen">
+          <span>04. Reservas canceladas</span>
+          <strong>{{ reservasCanceladas }}</strong>
+          <small>{{ porcentajeCanceladas | number:'1.2-2' }}% del total de reservas</small>
+        </article>
+      </div>
 
-          <tr>
-            <td>Rechazados</td>
-            <td>{{ pagosRechazados }}</td>
-          </tr>
+      <!-- INDICADOR 1 -->
+      <div class="bloque-indicador">
+        <div class="cabecera-indicador">
+          <div>
+            <span class="numero-indicador">INDICADOR 01</span>
+            <h3>Día de mayor ingreso</h3>
+            <p>Comparación de los ingresos obtenidos por fecha.</p>
+          </div>
+          <div class="resultado-indicador">
+            <span>Mayor recaudación</span>
+            <strong>S/ {{ montoDiaMayorIngreso | number:'1.2-2' }}</strong>
+          </div>
+        </div>
 
-          <tr>
-            <td>Reembolsados</td>
-            <td>{{ pagosReembolsados }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>FECHA</th>
+                <th>N.º DE PAGOS</th>
+                <th>INGRESOS TOTALES</th>
+                <th>PROMEDIO POR PAGO</th>
+                <th>RESULTADO</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of ingresosPorDia; let i = index">
+                <td>{{ item.fecha | date:'dd/MM/yyyy' }}</td>
+                <td>{{ item.operaciones }}</td>
+                <td class="importe">S/ {{ item.ingreso | number:'1.2-2' }}</td>
+                <td>S/ {{ item.promedio | number:'1.2-2' }}</td>
+                <td>
+                  <span class="estado" [ngClass]="i === 0 ? 'confirmada' : 'pendiente'">
+                    {{ i === 0 ? 'Mayor ingreso' : 'Registrado' }}
+                  </span>
+                </td>
+              </tr>
+              <tr *ngIf="ingresosPorDia.length === 0">
+                <td colspan="5" class="sin-resultados">
+                  No existen ingresos completados en el periodo.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-    <h2>Reservas recientes</h2>
+      <!-- INDICADOR 2 -->
+      <div class="bloque-indicador">
+        <div class="cabecera-indicador">
+          <div>
+            <span class="numero-indicador">INDICADOR 02</span>
+            <h3>Cancha más alquilada</h3>
+            <p>Ranking de canchas según sus reservas confirmadas.</p>
+          </div>
+          <div class="resultado-indicador">
+            <span>Cancha más solicitada</span>
+            <strong>{{ canchaMasAlquilada }}</strong>
+          </div>
+        </div>
 
-    <div class="tabla-contenedor">
-      <table>
-        <thead>
-          <tr>
-            <th>Código</th>
-            <th>Cliente</th>
-            <th>Cancha</th>
-            <th>Fecha</th>
-            <th>Total</th>
-            <th>Estado</th>
-          </tr>
-        </thead>
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>POSICIÓN</th>
+                <th>CANCHA</th>
+                <th>RESERVAS CONFIRMADAS</th>
+                <th>PARTICIPACIÓN</th>
+                <th>INGRESOS REGISTRADOS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of demandaPorCancha; let i = index">
+                <td><strong>{{ i + 1 }}</strong></td>
+                <td>{{ item.cancha }}</td>
+                <td>{{ item.cantidad }}</td>
+                <td>{{ item.porcentaje | number:'1.1-2' }}%</td>
+                <td class="importe">S/ {{ item.ingresos | number:'1.2-2' }}</td>
+              </tr>
+              <tr *ngIf="demandaPorCancha.length === 0">
+                <td colspan="5" class="sin-resultados">
+                  No hay reservas confirmadas en el periodo.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-        <tbody>
-          <tr *ngFor="let reserva of obtenerReservasFiltradas().slice(0, 10)">
-            <td>#{{ reserva.idReserva }}</td>
-            <td>{{ reserva.nombreCliente }}</td>
-            <td>{{ reserva.nombreCancha }}</td>
-            <td>{{ reserva.fechaInicio | date:'dd/MM/yyyy HH:mm' }}</td>
-            <td>S/ {{ reserva.precioTotal | number:'1.2-2' }}</td>
-            <td>{{ reserva.estado }}</td>
-          </tr>
+      <!-- INDICADOR 3 -->
+      <div class="bloque-indicador">
+        <div class="cabecera-indicador">
+          <div>
+            <span class="numero-indicador">INDICADOR 03</span>
+            <h3>Ingreso promedio</h3>
+            <p>Detalle de ingresos según el método de pago utilizado.</p>
+          </div>
+          <div class="resultado-indicador">
+            <span>Promedio general</span>
+            <strong>S/ {{ ingresoPromedio | number:'1.2-2' }}</strong>
+          </div>
+        </div>
 
-          <tr *ngIf="obtenerReservasFiltradas().length === 0">
-            <td colspan="6" class="sin-resultados">
-              No hay reservas para el periodo seleccionado.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>MÉTODO DE PAGO</th>
+                <th>OPERACIONES</th>
+                <th>IMPORTE TOTAL</th>
+                <th>PROMEDIO POR OPERACIÓN</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of ingresosPorMetodo">
+                <td>{{ item.metodo }}</td>
+                <td>{{ item.operaciones }}</td>
+                <td class="importe">S/ {{ item.total | number:'1.2-2' }}</td>
+                <td>S/ {{ item.promedio | number:'1.2-2' }}</td>
+              </tr>
+              <tr *ngIf="ingresosPorMetodo.length === 0">
+                <td colspan="4" class="sin-resultados">
+                  No existen pagos completados.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- INDICADOR 4 -->
+      <div class="bloque-indicador">
+        <div class="cabecera-indicador">
+          <div>
+            <span class="numero-indicador">INDICADOR 04</span>
+            <h3>Reservas canceladas</h3>
+            <p>Análisis de las reservas canceladas durante el periodo.</p>
+          </div>
+          <div class="resultado-indicador">
+            <span>Total de cancelaciones</span>
+            <strong>{{ reservasCanceladas }}</strong>
+          </div>
+        </div>
+
+        <div class="estadisticas resumen-cancelaciones">
+          <div class="tarjeta">
+            <span>Total de reservas</span>
+            <strong>{{ totalReservas }}</strong>
+          </div>
+          <div class="tarjeta">
+            <span>Reservas canceladas</span>
+            <strong>{{ reservasCanceladas }}</strong>
+          </div>
+          <div class="tarjeta">
+            <span>Porcentaje de cancelación</span>
+            <strong>{{ porcentajeCanceladas | number:'1.2-2' }}%</strong>
+          </div>
+        </div>
+
+        <h4>Distribución por estado</h4>
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>ESTADO</th>
+                <th>CANTIDAD</th>
+                <th>PORCENTAJE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of reservasPorEstado">
+                <td>{{ item.estado }}</td>
+                <td>{{ item.cantidad }}</td>
+                <td>{{ item.porcentaje | number:'1.2-2' }}%</td>
+              </tr>
+              <tr *ngIf="reservasPorEstado.length === 0">
+                <td colspan="3" class="sin-resultados">
+                  No hay reservas registradas.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Cancelaciones por cancha</h4>
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>CANCHA</th>
+                <th>RESERVAS CANCELADAS</th>
+                <th>PARTICIPACIÓN</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of reservasCanceladasPorCancha">
+                <td>{{ item.cancha }}</td>
+                <td>{{ item.cantidad }}</td>
+                <td>{{ item.porcentaje | number:'1.2-2' }}%</td>
+              </tr>
+              <tr *ngIf="reservasCanceladasPorCancha.length === 0">
+                <td colspan="3" class="sin-resultados">
+                  No hay cancelaciones registradas.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================= -->
+    <!-- REPORTE 3: CANCELACIONES -->
+    <!-- ================================= -->
+    <section class="reporte-pantalla" [class.activa]="seccionActiva === 'canceladas'"
+      *ngIf="seccionActiva === 'canceladas'">
+
+      <div class="periodo-consultado">
+        <div>
+          <span>PERIODO CONSULTADO</span>
+          <strong>
+            {{ fechaInicio | date:'dd/MM/yyyy' }}
+            al
+            {{ fechaFin | date:'dd/MM/yyyy' }}
+          </strong>
+        </div>
+      </div>
+
+      <div class="titulo-reporte">
+        <div>
+          <span class="subtitulo">REPORTE 03</span>
+          <h2>Reporte de reservas canceladas</h2>
+          <p>Control de reservas cuyo estado actual es CANCELADA.</p>
+        </div>
+      </div>
+
+      <div class="estadisticas">
+        <div class="tarjeta">
+          <span>Total de reservas</span>
+          <strong>{{ totalReservas }}</strong>
+        </div>
+        <div class="tarjeta">
+          <span>Reservas canceladas</span>
+          <strong class="texto-rojo">{{ reservasCanceladas }}</strong>
+        </div>
+        <div class="tarjeta">
+          <span>Porcentaje de cancelación</span>
+          <strong>{{ porcentajeCanceladas | number:'1.2-2' }}%</strong>
+        </div>
+      </div>
+
+      <div class="panel-tabla">
+        <div class="titulo-tabla">
+          <h3>Detalle de cancelaciones</h3>
+          <p>Listado de reservas canceladas durante el periodo.</p>
+        </div>
+
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>CÓDIGO</th>
+                <th>CLIENTE</th>
+                <th>CANCHA</th>
+                <th>DEPORTE</th>
+                <th>FECHA DE RESERVA</th>
+                <th>IMPORTE</th>
+                <th>ESTADO</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of reservasCanceladasLista">
+                <td>#{{ r.idReserva }}</td>
+                <td>{{ r.nombreCliente }}</td>
+                <td>{{ r.nombreCancha }}</td>
+                <td>{{ r.deporte }}</td>
+                <td>{{ r.fechaInicio | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td class="importe">
+                  S/ {{ r.precioTotal | number:'1.2-2' }}
+                </td>
+                <td>
+                  <span class="estado cancelada">CANCELADA</span>
+                </td>
+              </tr>
+              <tr *ngIf="reservasCanceladasLista.length === 0">
+                <td colspan="7" class="sin-resultados">
+                  No hay reservas canceladas en este periodo.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================= -->
+    <!-- REPORTE 4: FINANCIERO -->
+    <!-- ================================= -->
+    <section class="reporte-pantalla" [class.activa]="seccionActiva === 'financiero'"
+      *ngIf="seccionActiva === 'financiero'">
+
+      <div class="periodo-consultado">
+        <div>
+          <span>PERIODO CONSULTADO</span>
+          <strong>
+            {{ fechaInicio | date:'dd/MM/yyyy' }}
+            al
+            {{ fechaFin | date:'dd/MM/yyyy' }}
+          </strong>
+        </div>
+      </div>
+
+      <div class="titulo-reporte">
+        <div>
+          <span class="subtitulo">REPORTE 04</span>
+          <h2>Reporte financiero</h2>
+          <p>Resumen de ingresos y operaciones de pago.</p>
+        </div>
+      </div>
+
+      <div class="finanzas-principal">
+        <div>
+          <span>INGRESOS TOTALES RECAUDADOS</span>
+          <strong>S/ {{ totalRecaudado | number:'1.2-2' }}</strong>
+          <small>Importe correspondiente a pagos completados.</small>
+        </div>
+        <div class="finanzas-simbolo">S/</div>
+      </div>
+
+      <div class="finanzas-grid">
+        <div class="finanza">
+          <span>Pagos completados</span>
+          <strong>{{ pagosCompletados }}</strong>
+          <small>Operaciones exitosas</small>
+        </div>
+        <div class="finanza">
+          <span>Pagos pendientes</span>
+          <strong>{{ pagosPendientes }}</strong>
+          <small>Operaciones pendientes</small>
+        </div>
+
+        <div class="finanza">
+          <span>Promedio por pago completado</span>
+          <strong>S/ {{ ingresoPromedio | number:'1.2-2' }}</strong>
+          <small>Promedio de recaudación</small>
+        </div>
+      </div>
+
+      <div class="panel-tabla">
+        <div class="titulo-tabla">
+          <h3>Historial de pagos</h3>
+          <p>Detalle de los pagos completados en el periodo.</p>
+        </div>
+
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>CÓDIGO</th>
+                <th>CLIENTE</th>
+                <th>CANCHA</th>
+                <th>FECHA DE PAGO</th>
+                <th>MÉTODO</th>
+                <th>MONTO</th>
+                <th>ESTADO</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of pagosCompletadosLista">
+                <td>#{{ p.idPago }}</td>
+                <td>{{ p.nombreCliente }}</td>
+                <td>{{ p.nombreCancha }}</td>
+                <td>{{ p.fechaPago | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ p.metodo || '-' }}</td>
+                <td class="importe">
+                  S/ {{ p.monto | number:'1.2-2' }}
+                </td>
+                <td>
+                  <span class="estado" [ngClass]="{
+                        'confirmada': p.estado === 'COMPLETADO',
+                        'pendiente': p.estado === 'PENDIENTE',
+                        'cancelada': p.estado === 'RECHAZADO',
+                        'reembolsado': p.estado === 'REEMBOLSADO',
+                        'cancelado': p.estado === 'CANCELADO'
+                      }">
+                    {{ p.estado }}
+                  </span>
+                </td>
+              </tr>
+              <tr *ngIf="pagosCompletadosLista.length === 0">
+                <td colspan="7" class="sin-resultados">
+                  No hay pagos completados en este periodo.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pie-tabla">
+          Total de pagos completados: {{ pagosCompletadosLista.length }}
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- ================================= -->
+    <!-- REPORTE 5: ANÁLISIS POR DÍA DE LA SEMANA -->
+    <!-- ================================= -->
+    <section class="reporte-pantalla reporte-dias-semana" [class.activa]="seccionActiva === 'diasSemana'"
+      *ngIf="seccionActiva === 'diasSemana'">
+
+      <div class="periodo-consultado">
+        <div>
+          <span>PERIODO CONSULTADO</span>
+          <strong>
+            {{ fechaInicio | date:'dd/MM/yyyy' }}
+            al
+            {{ fechaFin | date:'dd/MM/yyyy' }}
+          </strong>
+        </div>
+      </div>
+
+      <div class="titulo-reporte">
+        <div>
+          <span class="subtitulo">REPORTE 05</span>
+          <h2>Máximos, mínimos y promedio de reservas</h2>
+          <p>Comparación de la cantidad de reservas según el día de la semana.</p>
+        </div>
+      </div>
+
+      <div class="indicadores-resumen">
+        <article class="indicador-resumen">
+          <span>Día con mayor promedio</span>
+          <strong>{{ diaMayorPromedio }}</strong>
+          <small>Promedio de reservas por cada fecha de este día</small>
+        </article>
+
+        <article class="indicador-resumen">
+          <span>Día con menor promedio</span>
+          <strong>{{ diaMenorPromedio }}</strong>
+          <small>Promedio de reservas por cada fecha de este día</small>
+        </article>
+
+        <article class="indicador-resumen">
+          <span>Promedio diario general</span>
+          <strong>{{ promedioDiarioGeneral | number:'1.2-2' }}</strong>
+          <small>Reservas por día calendario</small>
+        </article>
+
+        <article class="indicador-resumen tarjeta-sportcenter">
+          <span>SPORTCENTER</span>
+          <strong>Tu mejor aliado</strong>
+          <small>Reserva tu cancha favorita de manera fácil y rápida.</small>
+        </article>
+      </div>
+
+      <div class="panel-tabla">
+        <div class="titulo-tabla">
+          <h3>Reservas por día de la semana</h3>
+          <p>Se consideran las reservas según su fecha de inicio, incluyendo todos los estados.</p>
+        </div>
+
+
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>DÍA DE LA SEMANA</th>
+                <th>TOTAL DE RESERVAS</th>
+                <th>MÁXIMO EN UN DÍA</th>
+                <th>MÍNIMO EN UN DÍA</th>
+                <th>PROMEDIO POR DÍA</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let item of analisisDiasSemana">
+                <td><strong>{{ item.dia }}</strong></td>
+                <td>{{ item.cantidad }}</td>
+                <td>{{ item.maximo }}</td>
+                <td>{{ item.minimo }}</td>
+                <td>
+                  <strong>{{ item.promedio | number:'1.2-2' }}</strong>
+                </td>
+              </tr>
+
+              <tr *ngIf="analisisDiasSemana.length === 0">
+                <td colspan="5" class="sin-resultados">
+                  No existen reservas en el periodo consultado.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PIE -->
+    <footer class="pie-reporte">
+      <span>SportCenter - Sistema de administración</span>
+      <span>Reporte correspondiente al periodo seleccionado</span>
+    </footer>
 
   </ng-container>
-
 </div>

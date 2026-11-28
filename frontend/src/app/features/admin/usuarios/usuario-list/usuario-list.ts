@@ -156,4 +156,39 @@ export class UsuarioList implements OnInit {
       }
     });
   }
+  // Modal de consulta general
+  mostrarModalConsultaGeneral = false;
+
+  busquedaConsulta = '';
+  filtroRolConsulta = '';
+  filtroEstadoConsulta = '';
+
+  get usuariosConsultaFiltrados(): Usuario[] {
+    const texto = this.busquedaConsulta.trim().toLowerCase();
+
+    return this.usuarios.filter(usuario => {
+      const coincideBusqueda =
+        usuario.nombreUsuario.toLowerCase().includes(texto) ||
+        String(usuario.idUsuario).includes(texto);
+
+      const coincideRol =
+        !this.filtroRolConsulta ||
+        usuario.rol === this.filtroRolConsulta;
+
+      const coincideEstado =
+        !this.filtroEstadoConsulta ||
+        usuario.estado === this.filtroEstadoConsulta;
+
+      return coincideBusqueda && coincideRol && coincideEstado;
+    });
+  }
+
+  abrirConsultaGeneral(): void {
+    this.cargar();
+    this.mostrarModalConsultaGeneral = true;
+  }
+
+  cerrarConsultaGeneral(): void {
+    this.mostrarModalConsultaGeneral = false;
+  }
 }

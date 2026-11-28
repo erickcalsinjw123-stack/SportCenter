@@ -35,8 +35,7 @@ public class SecurityConfig {
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider provider =
-                new DaoAuthenticationProvider(userDetailsService);
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
 
         provider.setPasswordEncoder(passwordEncoder());
 
@@ -54,47 +53,58 @@ public class SecurityConfig {
             throws Exception {
 
         http
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-            .csrf(csrf -> csrf.disable())
-            .authenticationProvider(authenticationProvider())
-            .sessionManagement(session -> session
-                    .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-            )
-            .authorizeHttpRequests(auth -> auth
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .csrf(csrf -> csrf.disable())
+                .authenticationProvider(authenticationProvider())
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+                .authorizeHttpRequests(auth -> auth
 
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/auth/**").permitAll()
 
-                //Canchas
-                .requestMatchers(HttpMethod.GET, "/api/canchas/**")
-                    .hasAnyRole("ADMIN", "RECEPCIONISTA")
+                        // Canchas
+                        .requestMatchers(HttpMethod.GET, "/api/canchas/**")
+                        .hasAnyRole("ADMIN", "RECEPCIONISTA")
 
-                .requestMatchers("/api/canchas/**")
-                    .hasRole("ADMIN")
+                        .requestMatchers("/api/canchas/**")
+                        .hasRole("ADMIN")
 
-                //Usuarios
-                .requestMatchers("/api/usuarios/**")
-                    .hasRole("ADMIN")
+                        // Usuarios
+                        .requestMatchers("/api/usuarios/**")
+                        .hasRole("ADMIN")
 
-                //Reportes
-                .requestMatchers("/api/reportes/**")
-                    .hasRole("ADMIN")
+                        // Reportes
+                        .requestMatchers("/api/reportes/**")
+                        .hasAnyRole("ADMIN", "RECEPCIONISTA")
 
-                //Clientes
-                .requestMatchers("/api/clientes/**")
-                    .hasRole("RECEPCIONISTA")
+                        // Clientes
+                        .requestMatchers("/api/clientes/**")
+                        .hasRole("RECEPCIONISTA")
 
-                //Reservas
-                .requestMatchers("/api/reservas/**")
-                    .hasRole("RECEPCIONISTA")
+                        // Reservas
+                        .requestMatchers(HttpMethod.GET, "/api/reservas/**")
+                        .hasAnyRole("ADMIN", "RECEPCIONISTA")
 
-                //Pagos
-                .requestMatchers("/api/pagos/**")
-                    .hasRole("RECEPCIONISTA")
-                
-                .anyRequest().authenticated()
-            );
+                        .requestMatchers("/api/reservas/**")
+                        .hasRole("RECEPCIONISTA")
+
+                        // Reservas
+                        .requestMatchers(HttpMethod.GET, "/api/reservas/**")
+                        .hasAnyRole("ADMIN", "RECEPCIONISTA")
+
+                        .requestMatchers("/api/reservas/**")
+                        .hasRole("RECEPCIONISTA")
+
+                        // Pagos
+                        .requestMatchers(HttpMethod.GET, "/api/pagos/**")
+                        .hasAnyRole("ADMIN", "RECEPCIONISTA")
+
+                        .requestMatchers("/api/pagos/**")
+                        .hasRole("RECEPCIONISTA")
+
+                        .anyRequest().authenticated());
 
         return http.build();
     }
@@ -105,18 +115,15 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                List.of("http://localhost:4200")
-        );
+                List.of("http://localhost:4200"));
 
         configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-        );
+                List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
 
-        UrlBasedCorsConfigurationSource source =
-                new UrlBasedCorsConfigurationSource();
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 
         source.registerCorsConfiguration("/**", configuration);
 

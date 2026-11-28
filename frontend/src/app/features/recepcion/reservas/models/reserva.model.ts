@@ -9,7 +9,7 @@ export interface Reserva {
   fechaInicio: string;
   fechaFin: string;
   precioTotal: number;
-  estado: 'CONFIRMADA' | 'CANCELADA';
+  estado: 'PENDIENTE' | 'CONFIRMADA' | 'CANCELADA';
   fechaRegistro: string;
 }
 

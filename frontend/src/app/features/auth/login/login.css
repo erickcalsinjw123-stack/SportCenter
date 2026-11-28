@@ -312,5 +312,44 @@ button:disabled {
 
     font-size: 12px;
   }
+}
 
+/* Campo de contraseña con botón */
+
+.password-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.password-container input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Botón mostrar / ocultar */
+
+button.btn-ver {
+  width: auto;
+  height: 56px;
+  margin: 0;
+  padding: 0 14px;
+
+  background: #254b35;
+  color: #ffffff;
+
+  border: 1px solid #47634e;
+  border-radius: 9px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transform: none;
+}
+
+button.btn-ver:hover {
+  background: #315c40;
+  transform: none;
 }

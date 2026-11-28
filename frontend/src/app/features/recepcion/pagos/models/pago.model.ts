@@ -16,11 +16,14 @@ export type MetodoPago =
   | 'SCOTIABANK'
   | 'OTRO';
 
+
 export interface Pago {
   idPago: number;
   idReserva: number;
   nombreCliente: string;
   nombreCancha: string;
+  fechaInicio: string;
+  fechaFin: string;
   monto: number;
   fechaPago: string | null;
   metodo: string | null;

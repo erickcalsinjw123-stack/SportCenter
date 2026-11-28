@@ -20,3 +20,26 @@ body {
   box-sizing: border-box;
 }
 
+/* Al imprimir / guardar como PDF: sin barra de navegación */
+@media print {
+  .sidebar {
+    display: none !important;
+  }
+
+  .layout {
+    display: block !important;
+    min-height: 0 !important;
+    background: white !important;
+  }
+
+  .contenido {
+    min-height: 0 !important;
+    background: white !important;
+  }
+
+  html,
+  body {
+    background: white !important;
+    min-height: 0 !important;
+  }
+}

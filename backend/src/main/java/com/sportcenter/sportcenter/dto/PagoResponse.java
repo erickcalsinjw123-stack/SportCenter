@@ -1,3 +1,4 @@
+
 package com.sportcenter.sportcenter.dto;
 
 import java.math.BigDecimal;
@@ -9,6 +10,8 @@ public class PagoResponse {
     private Integer idReserva;
     private String nombreCliente;
     private String nombreCancha;
+    private LocalDateTime fechaInicio;
+    private LocalDateTime fechaFin;
     private BigDecimal monto;
     private LocalDateTime fechaPago;
     private String metodo;
@@ -19,6 +22,8 @@ public class PagoResponse {
             Integer idReserva,
             String nombreCliente,
             String nombreCancha,
+            LocalDateTime fechaInicio,
+            LocalDateTime fechaFin,
             BigDecimal monto,
             LocalDateTime fechaPago,
             String metodo,
@@ -28,6 +33,8 @@ public class PagoResponse {
         this.idReserva = idReserva;
         this.nombreCliente = nombreCliente;
         this.nombreCancha = nombreCancha;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
         this.monto = monto;
         this.fechaPago = fechaPago;
         this.metodo = metodo;
@@ -48,6 +55,14 @@ public class PagoResponse {
 
     public String getNombreCancha() {
         return nombreCancha;
+    }
+
+    public LocalDateTime getFechaInicio() {
+        return fechaInicio;
+    }
+
+    public LocalDateTime getFechaFin() {
+        return fechaFin;
     }
 
     public BigDecimal getMonto() {

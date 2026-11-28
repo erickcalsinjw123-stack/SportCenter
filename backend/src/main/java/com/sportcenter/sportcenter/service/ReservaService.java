@@ -160,7 +160,7 @@ public class ReservaService {
             if ("COMPLETADO".equalsIgnoreCase(pago.getEstado())) {
                 throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
-                        "No se puede cancelar una reserva cuyo pago ya fue completado"
+                        "¡Lo sentimos! Canchas ya pagadas no se pueden cancelar"
                 );
             }
 

@@ -10,6 +10,8 @@ import { CanchaForm } from './features/admin/canchas/cancha-form/cancha-form';
 import { UsuarioList } from './features/admin/usuarios/usuario-list/usuario-list';
 import { UsuarioForm } from './features/admin/usuarios/usuario-form/usuario-form';
 
+import { Reportes } from './features/admin/reportes/reportes';
+
 import { ClienteList } from './features/recepcion/clientes/cliente-list/cliente-list';
 import { ClienteForm } from './features/recepcion/clientes/cliente-form/cliente-form';
 
@@ -21,6 +23,8 @@ import { roleGuard } from './core/guards/role.guard';
 
 import { PagoList } from './features/recepcion/pagos/pago-list/pago-list';
 import { PagoForm } from './features/recepcion/pagos/pago-form/pago-form';
+
+
 
 export const routes: Routes = [
 
@@ -64,6 +68,12 @@ export const routes: Routes = [
       {
         path: 'usuarios/editar/:id',
         component: UsuarioForm
+      },
+
+      {
+        path: 'reportes',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
       },
 
       {
@@ -117,11 +127,18 @@ export const routes: Routes = [
         component: PagoForm
       },
 
+      // Reportes
+      {
+        path: 'reportes',
+        component: Reportes
+      },
+
       {
         path: '',
         redirectTo: 'clientes',
         pathMatch: 'full'
       }
+
 
     ]
   },

@@ -74,15 +74,20 @@ form {
 
 .contrasena input {
   flex: 1;
+  min-width: 0;
 }
 
 .btn-mostrar {
-  padding: 0 13px;
+  width: auto;
+  padding: 0 14px;
   border: none;
   border-radius: 7px;
   background: #edf5ee;
   color: #244c37;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .requisitos {
@@ -167,4 +172,33 @@ form {
   .campo-completo {
     grid-column: auto;
   }
+
+}
+
+.requisitos ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.requisitos li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 6px 0;
+  color: #78847b;
+  transition: color 0.2s ease;
+}
+
+.requisitos li span {
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.requisitos li.cumplido {
+  color: #176327;
+  font-weight: 600;
+}
+
+.requisitos li.cumplido span {
+  color: #176327;
 }

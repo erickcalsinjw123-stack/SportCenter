@@ -54,6 +54,7 @@ export class CanchaList implements OnInit {
   mostrarModalConsultaGeneral = false;
 
   abrirConsultaGeneral(): void {
+    this.cargar();
     this.mostrarModalConsultaGeneral = true;
   }
 

@@ -19,6 +19,7 @@ export class Login {
   contrasena = '';
   mensajeError = '';
   cargando = false;
+  mostrarContrasena = false;
 
   iniciarSesion(): void {
     this.mensajeError = '';

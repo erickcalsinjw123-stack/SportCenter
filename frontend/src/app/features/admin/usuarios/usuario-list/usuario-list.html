@@ -1,112 +1,249 @@
-<div class="pagina">
+<div class="main-content">
 
-  <div class="encabezado">
+  <!-- ENCABEZADO -->
+  <header class="topbar">
     <div>
-      <h1>Gestión de usuarios</h1>
+      <span class="breadcrumb">Administración / Usuarios</span>
+      <h1>Gestión de Usuarios</h1>
       <p>Administra las cuentas y los permisos del sistema.</p>
     </div>
 
-    <button class="btn-nuevo" (click)="nuevo()">
-      + Nuevo usuario
-    </button>
-  </div>
+    <div class="user-info">
+      <div class="user-avatar">A</div>
+      <div>
+        <strong>Administrador</strong>
+        <small>Sport Center</small>
+      </div>
+    </div>
+  </header>
 
-  <div class="filtros">
+  <!-- TARJETA PRINCIPAL -->
+  <section class="content-card">
 
-    <input type="text" placeholder="Buscar por nombre de usuario..." [(ngModel)]="busqueda" (input)="filtrar()">
+    <div class="section-header">
+      <div>
+        <h2>Listado de usuarios</h2>
+        <p>Consulta, registra y administra los usuarios del sistema.</p>
+      </div>
 
-    <select [(ngModel)]="filtroRol" (change)="filtrar()">
-      <option value="">Todos los roles</option>
-      <option value="ADMIN">Administrador</option>
-      <option value="RECEPCIONISTA">Recepcionista</option>
-    </select>
+      <button class="btn btn-add" (click)="nuevo()">
+        + Nuevo usuario
+      </button>
+    </div>
 
-    <select [(ngModel)]="filtroEstado" (change)="filtrar()">
-      <option value="">Todos los estados</option>
-      <option value="ACTIVO">Activo</option>
-      <option value="INACTIVO">Inactivo</option>
-    </select>
+    <!-- BARRA DE BÚSQUEDA Y BOTONES -->
+    <div class="toolbar">
 
-  </div>
+      <div class="search-box">
+        <span>⌕</span>
+        <input type="text" placeholder="Buscar por nombre de usuario..." [(ngModel)]="busqueda" (input)="filtrar()">
+      </div>
 
-  <div class="mensaje" *ngIf="mensaje">
-    {{ mensaje }}
-  </div>
+      <div class="filtros-select">
+        <select [(ngModel)]="filtroRol" (change)="filtrar()">
+          <option value="">Todos los roles</option>
+          <option value="ADMIN">Administrador</option>
+          <option value="RECEPCIONISTA">Recepcionista</option>
+        </select>
 
-  <div class="cargando" *ngIf="cargando">
-    Cargando usuarios...
-  </div>
+        <select [(ngModel)]="filtroEstado" (change)="filtrar()">
+          <option value="">Todos los estados</option>
+          <option value="ACTIVO">Activo</option>
+          <option value="INACTIVO">Inactivo</option>
+        </select>
+      </div>
 
-  <div class="tabla-contenedor" *ngIf="!cargando">
+      <div class="toolbar-actions">
+        <button class="btn-consultar" (click)="abrirConsultaGeneral()">
+          ☰ Consultar
+        </button>
 
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Nombre de usuario</th>
-          <th>Rol</th>
-          <th>Estado</th>
-          <th>Fecha de creación</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
+        <button class="btn-refresh" (click)="cargar()" [disabled]="cargando">
+          ↻ Actualizar
+        </button>
+      </div>
 
-      <tbody>
+    </div>
 
-        <tr *ngFor="let usuario of usuariosFiltrados">
+    <!-- MODAL DE CONSULTA GENERAL -->
+    <div class="modal-overlay" *ngIf="mostrarModalConsultaGeneral" (click)="cerrarConsultaGeneral()">
 
-          <td>#{{ usuario.idUsuario }}</td>
+      <section class="modal modal-consulta-general" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
 
-          <td>{{ usuario.nombreUsuario }}</td>
+        <div class="detail-icon">♟</div>
 
-          <td>
-            {{ usuario.rol === 'ADMIN' ? 'Administrador' : 'Recepcionista' }}
-          </td>
+        <h2>Consultar usuarios</h2>
 
-          <td>
-            <span class="estado" [class.activo]="usuario.estado === 'ACTIVO'"
-              [class.inactivo]="usuario.estado === 'INACTIVO'">
-              {{ usuario.estado }}
-            </span>
-          </td>
+        <p class="consulta-descripcion">
+          Información general de los usuarios registrados.
+        </p>
 
-          <td>
-            {{ usuario.fechaCreacion | date:'dd/MM/yyyy' }}
-          </td>
+        <div class="consulta-filtros">
 
-          <td>
-            <div class="acciones">
+          <input type="text" placeholder="Buscar por nombre de usuario..." [(ngModel)]="busquedaConsulta">
 
-              <button class="btn-editar" (click)="editar(usuario)">
-                Editar
-              </button>
+          <select [(ngModel)]="filtroRolConsulta">
+            <option value="">Todos los roles</option>
+            <option value="ADMIN">Administrador</option>
+            <option value="RECEPCIONISTA">Recepcionista</option>
+          </select>
 
-              <button *ngIf="usuario.estado === 'ACTIVO'" class="btn-desactivar" (click)="cambiarEstado(usuario)">
-                Desactivar
-              </button>
+          <select [(ngModel)]="filtroEstadoConsulta">
+            <option value="">Todos los estados</option>
+            <option value="ACTIVO">Activo</option>
+            <option value="INACTIVO">Inactivo</option>
+          </select>
 
-              <button *ngIf="usuario.estado === 'INACTIVO'" class="btn-activar" (click)="cambiarEstado(usuario)">
-                Activar
-              </button>
+        </div>
 
-              <button class="btn-eliminar" (click)="eliminar(usuario)">
-                Eliminar
-              </button>
+        <div class="consulta-tabla-contenedor">
 
-            </div>
-          </td>
+          <table class="consulta-tabla">
 
-        </tr>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>USUARIO</th>
+                <th>ROL</th>
+                <th>ESTADO</th>
+                <th>FECHA DE CREACIÓN</th>
+              </tr>
+            </thead>
 
-        <tr *ngIf="usuariosFiltrados.length === 0">
-          <td colspan="6" class="sin-resultados">
-            No se encontraron usuarios.
-          </td>
-        </tr>
+            <tbody>
 
-      </tbody>
-    </table>
+              <tr *ngFor="let usuario of usuariosConsultaFiltrados">
 
-  </div>
+                <td>#{{ usuario.idUsuario }}</td>
 
+                <td>{{ usuario.nombreUsuario }}</td>
+
+                <td>
+                  {{ usuario.rol === 'ADMIN' ? 'Administrador' : 'Recepcionista' }}
+                </td>
+
+                <td>
+                  <span class="estado" [class.activo]="usuario.estado === 'ACTIVO'"
+                    [class.inactivo]="usuario.estado === 'INACTIVO'">
+                    {{ usuario.estado }}
+                  </span>
+                </td>
+
+                <td>
+                  {{ usuario.fechaCreacion | date:'dd/MM/yyyy' }}
+                </td>
+
+              </tr>
+
+              <tr *ngIf="usuariosConsultaFiltrados.length === 0">
+                <td colspan="5" class="empty">
+                  No se encontraron usuarios.
+                </td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="consulta-footer">
+          Total de usuarios:
+          <strong>{{ usuariosConsultaFiltrados.length }}</strong>
+        </div>
+
+        <button class="btn-confirm close-detail" (click)="cerrarConsultaGeneral()">
+          Cerrar
+        </button>
+
+      </section>
+
+    </div>
+
+    <!-- MENSAJES -->
+    <div class="mensaje" *ngIf="mensaje">
+      {{ mensaje }}
+    </div>
+
+    <div class="loading" *ngIf="cargando">
+      Cargando usuarios...
+    </div>
+
+    <!-- TABLA PRINCIPAL -->
+    <div class="table-container" *ngIf="!cargando">
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>NOMBRE DE USUARIO</th>
+            <th>ROL</th>
+            <th>ESTADO</th>
+            <th>FECHA DE CREACIÓN</th>
+            <th>ACCIONES</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let usuario of usuariosFiltrados">
+
+            <td class="id-cell">#{{ usuario.idUsuario }}</td>
+
+            <td class="name-cell">{{ usuario.nombreUsuario }}</td>
+
+            <td>
+              {{ usuario.rol === 'ADMIN' ? 'Administrador' : 'Recepcionista' }}
+            </td>
+
+            <td>
+              <span class="estado" [class.activo]="usuario.estado === 'ACTIVO'"
+                [class.inactivo]="usuario.estado === 'INACTIVO'">
+                {{ usuario.estado }}
+              </span>
+            </td>
+
+            <td>{{ usuario.fechaCreacion | date:'dd/MM/yyyy' }}</td>
+
+            <td>
+              <div class="acciones">
+
+                <button class="btn-editar" (click)="editar(usuario)">
+                  Editar
+                </button>
+
+                <button *ngIf="usuario.estado === 'ACTIVO'" class="btn-desactivar" (click)="cambiarEstado(usuario)">
+                  Desactivar
+                </button>
+
+                <button *ngIf="usuario.estado === 'INACTIVO'" class="btn-activar" (click)="cambiarEstado(usuario)">
+                  Activar
+                </button>
+
+                <button class="btn-eliminar" (click)="eliminar(usuario)">
+                  Eliminar
+                </button>
+
+              </div>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="usuariosFiltrados.length === 0">
+            <td colspan="6" class="empty">
+              No se encontraron usuarios.
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+    <div class="table-footer">
+      Total de usuarios:
+      <strong>{{ usuariosFiltrados.length }}</strong>
+    </div>
+
+  </section>
 </div>

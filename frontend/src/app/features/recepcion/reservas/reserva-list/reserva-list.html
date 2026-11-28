@@ -1,27 +1,152 @@
-<div class="pagina">
+<div class="main-content">
 
-  <div class="encabezado">
+  <header class="topbar">
     <div>
-      <h1>Gestión de reservas</h1>
+      <span class="breadcrumb">Recepción / Reservas</span>
+      <h1>Gestión de Reservas</h1>
       <p>Administra las reservas de las canchas.</p>
     </div>
 
-    <button class="btn-principal" (click)="agregar()">
-      + Nueva reserva
-    </button>
-  </div>
+    <div class="user-info">
+      <div class="user-avatar">R</div>
+      <div>
+        <strong>Recepcionista</strong>
+        <small>Sport Center</small>
+      </div>
+    </div>
+  </header>
 
-  <div class="panel">
+  <section class="content-card">
 
-    <div class="filtros">
-      <input
-        type="text"
-        placeholder="Buscar por cliente, cancha, deporte o código..."
-        [(ngModel)]="busqueda"
-        (input)="filtrar()"
-      >
+    <div class="section-header">
+      <div>
+        <h2>Listado de reservas</h2>
+        <p>Consulta, registra y administra las reservas.</p>
+      </div>
 
-      <select [(ngModel)]="filtroEstado" (change)="filtrar()">
+      <button class="btn btn-add" (click)="agregar()">
+        ＋ Nueva reserva
+      </button>
+    </div>
+
+    <div class="toolbar">
+
+      <div class="search-box">
+        <span>⌕</span>
+        <input type="text" placeholder="Buscar por cliente, cancha, deporte o código..." [(ngModel)]="busqueda"
+          (input)="filtrar()">
+      </div>
+
+      <div class="filtros-select">
+        <select [(ngModel)]="filtroEstado" (change)="filtrar()">
+          <option value="">Todos los estados</option>
+          <option value="CONFIRMADA">Confirmadas</option>
+          <option value="CANCELADA">Canceladas</option>
+          <option value="PENDIENTE">Pendientes</option>
+        </select>
+      </div>
+
+      <div class="toolbar-actions">
+        <button class="btn-consultar" (click)="abrirConsultaGeneral()">
+          ☰ Consultar
+        </button>
+
+        <button class="btn-refresh" (click)="cargar()" [disabled]="cargando">
+          ↻ Actualizar
+        </button>
+      </div>
+
+    </div>
+
+    <div class="mensaje" *ngIf="mensaje">
+      {{ mensaje }}
+    </div>
+
+    <div class="loading" *ngIf="cargando">
+      Cargando reservas...
+    </div>
+
+    <div class="table-container" *ngIf="!cargando">
+      <table>
+        <thead>
+          <tr>
+            <th>CÓDIGO</th>
+            <th>CLIENTE</th>
+            <th>CANCHA</th>
+            <th>DEPORTE</th>
+            <th>INICIO</th>
+            <th>FIN</th>
+            <th>TOTAL</th>
+            <th>ESTADO</th>
+            <th>ACCIONES</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let reserva of reservasFiltradas">
+            <td class="id-cell">#{{ reserva.idReserva }}</td>
+            <td class="name-cell">{{ reserva.nombreCliente }}</td>
+            <td>{{ reserva.nombreCancha }}</td>
+            <td>{{ reserva.deporte }}</td>
+            <td>{{ reserva.fechaInicio | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ reserva.fechaFin | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>S/ {{ reserva.precioTotal | number:'1.2-2' }}</td>
+
+            <td>
+              <span class="estado" [class.confirmada]="reserva.estado === 'CONFIRMADA'"
+                [class.cancelada]="reserva.estado === 'CANCELADA'" [class.pendiente]="reserva.estado === 'PENDIENTE'">
+                {{ reserva.estado }}
+              </span>
+            </td>
+
+            <td>
+              <div class="actions">
+                <button class="action-btn view" (click)="consultar(reserva)">Ver</button>
+
+                <button class="action-btn edit" (click)="modificar(reserva)"
+                  [disabled]="reserva.estado === 'CANCELADA'">
+                  Editar
+                </button>
+
+                <button class="action-btn delete" (click)="abrirModalCancelar(reserva)"
+                  [disabled]="reserva.estado === 'CANCELADA'">
+                  Cancelar
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="reservasFiltradas.length === 0">
+            <td colspan="9" class="empty">No se encontraron reservas.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      Total de reservas:
+      <strong>{{ reservasFiltradas.length }}</strong>
+    </div>
+
+  </section>
+</div>
+
+<!-- MODAL CONSULTA GENERAL -->
+<div class="modal-overlay" *ngIf="mostrarModalConsultaGeneral" (click)="cerrarConsultaGeneral()">
+
+  <section class="modal modal-consulta-general" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+
+    <div class="detail-icon">▤</div>
+    <h2>Consultar reservas</h2>
+
+    <p class="consulta-descripcion">
+      Información general de las reservas registradas.
+    </p>
+
+    <div class="consulta-filtros">
+      <input type="text" placeholder="Buscar por código, cliente, cancha o deporte..." [(ngModel)]="busquedaConsulta">
+
+      <select [(ngModel)]="filtroEstadoConsulta">
         <option value="">Todos los estados</option>
         <option value="CONFIRMADA">Confirmadas</option>
         <option value="CANCELADA">Canceladas</option>
@@ -29,91 +154,98 @@
       </select>
     </div>
 
-    <div class="mensaje" *ngIf="mensaje">
-      {{ mensaje }}
-    </div>
-
-    <div class="cargando" *ngIf="cargando">
-      Cargando reservas...
-    </div>
-
-    <div class="tabla-contenedor" *ngIf="!cargando">
-      <table>
+    <div class="consulta-tabla-contenedor">
+      <table class="consulta-tabla">
         <thead>
           <tr>
-            <th>Código</th>
-            <th>Cliente</th>
-            <th>Cancha</th>
-            <th>Deporte</th>
-            <th>Inicio</th>
-            <th>Fin</th>
-            <th>Total</th>
-            <th>Estado</th>
-            <th>Acciones</th>
+            <th>ID</th>
+            <th>CLIENTE</th>
+            <th>CANCHA</th>
+            <th>INICIO</th>
+            <th>FIN</th>
+            <th>TOTAL</th>
+            <th>ESTADO</th>
           </tr>
         </thead>
 
         <tbody>
-          <tr *ngFor="let reserva of reservasFiltradas">
+          <tr *ngFor="let reserva of reservasConsultaFiltradas">
             <td>#{{ reserva.idReserva }}</td>
-
             <td>{{ reserva.nombreCliente }}</td>
-
             <td>{{ reserva.nombreCancha }}</td>
-
-            <td>{{ reserva.deporte }}</td>
-
             <td>{{ reserva.fechaInicio | date:'dd/MM/yyyy HH:mm' }}</td>
-
             <td>{{ reserva.fechaFin | date:'dd/MM/yyyy HH:mm' }}</td>
-
             <td>S/ {{ reserva.precioTotal | number:'1.2-2' }}</td>
-
-            <td>
-              <span
-                class="estado"
-                [class.confirmada]="reserva.estado === 'CONFIRMADA'"
-                [class.cancelada]="reserva.estado === 'CANCELADA'"
-              >
-                {{ reserva.estado }}
-              </span>
-            </td>
-
-            <td class="acciones">
-              <button
-                class="btn-editar"
-                (click)="modificar(reserva)"
-                [disabled]="reserva.estado === 'CANCELADA'"
-              >
-                Editar
-              </button>
-
-              <button
-                class="btn-cancelar"
-                (click)="abrirModalCancelar(reserva)"
-                [disabled]="reserva.estado === 'CANCELADA'"
-              >
-                Cancelar
-              </button>
-            </td>
+            <td>{{ reserva.estado }}</td>
           </tr>
 
-          <tr *ngIf="reservasFiltradas.length === 0">
-            <td colspan="9" class="sin-resultados">
-              No se encontraron reservas.
-            </td>
+          <tr *ngIf="reservasConsultaFiltradas.length === 0">
+            <td colspan="7" class="empty">No se encontraron reservas.</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-  </div>
+    <div class="consulta-footer">
+      Total de reservas:
+      <strong>{{ reservasConsultaFiltradas.length }}</strong>
+    </div>
+
+    <button class="btn-confirm close-detail" (click)="cerrarConsultaGeneral()">Cerrar</button>
+  </section>
 </div>
 
-<!-- Modal de cancelación -->
-<div class="modal-fondo" *ngIf="mostrarModalCancelar">
-  <div class="modal">
+<!-- MODAL CONSULTA INDIVIDUAL -->
+<div class="modal-overlay" *ngIf="mostrarModalConsulta" (click)="cerrarConsulta()">
 
+  <section class="modal detail-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+
+    <div class="detail-icon">▣</div>
+    <h2>Detalle de la reserva</h2>
+
+    <div class="detail-row">
+      <span>Código</span>
+      <strong>#{{ reservaConsultada?.idReserva }}</strong>
+    </div>
+    <div class="detail-row">
+      <span>Cliente</span>
+      <strong>{{ reservaConsultada?.nombreCliente }}</strong>
+    </div>
+    <div class="detail-row">
+      <span>Cancha</span>
+      <strong>{{ reservaConsultada?.nombreCancha }}</strong>
+    </div>
+    <div class="detail-row">
+      <span>Deporte</span>
+      <strong>{{ reservaConsultada?.deporte }}</strong>
+    </div>
+    <div class="detail-row">
+      <span>Inicio</span>
+      <strong>{{ reservaConsultada?.fechaInicio | date:'dd/MM/yyyy HH:mm' }}</strong>
+    </div>
+    <div class="detail-row">
+      <span>Fin</span>
+      <strong>{{ reservaConsultada?.fechaFin | date:'dd/MM/yyyy HH:mm' }}</strong>
+    </div>
+    <div class="detail-row">
+      <span>Total</span>
+      <strong>S/ {{ reservaConsultada?.precioTotal | number:'1.2-2' }}</strong>
+    </div>
+    <div class="detail-row">
+      <span>Estado</span>
+      <strong>{{ reservaConsultada?.estado }}</strong>
+    </div>
+
+    <button class="btn-confirm close-detail" (click)="cerrarConsulta()">Cerrar</button>
+  </section>
+</div>
+
+<!-- MODAL CANCELACIÓN -->
+<div class="modal-overlay" *ngIf="mostrarModalCancelar" (click)="cerrarModalCancelar()">
+
+  <section class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+
+    <div class="warning-icon">!</div>
     <h2>Cancelar reserva</h2>
 
     <p>
@@ -121,27 +253,16 @@
       <strong>#{{ reservaSeleccionada?.idReserva }}</strong>?
     </p>
 
-    <p class="detalle">
+    <p class="warning-text">
       Cliente: {{ reservaSeleccionada?.nombreCliente }}
     </p>
 
-    <div class="modal-acciones">
-      <button
-        class="btn-volver"
-        (click)="cerrarModalCancelar()"
-        [disabled]="cancelando"
-      >
-        Volver
-      </button>
+    <div class="modal-actions">
+      <button class="btn-cancel" (click)="cerrarModalCancelar()" [disabled]="cancelando">Volver</button>
 
-      <button
-        class="btn-confirmar"
-        (click)="confirmarCancelacion()"
-        [disabled]="cancelando"
-      >
+      <button class="btn-confirm" (click)="confirmarCancelacion()" [disabled]="cancelando">
         {{ cancelando ? 'Cancelando...' : 'Confirmar cancelación' }}
       </button>
     </div>
-
-  </div>
+  </section>
 </div>

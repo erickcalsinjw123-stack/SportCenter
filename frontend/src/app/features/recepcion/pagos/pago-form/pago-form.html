@@ -1,4 +1,3 @@
-
 <div class="pagina">
 
   <div class="encabezado">
@@ -14,12 +13,7 @@
       <div class="campo">
         <label>Pago pendiente</label>
 
-        <select
-          name="pagoSeleccionado"
-          [(ngModel)]="pagoSeleccionado"
-          (change)="seleccionarPago()"
-          required
-        >
+        <select name="pagoSeleccionado" [(ngModel)]="pagoSeleccionado" (change)="seleccionarPago()" required>
           <option [ngValue]="null">Seleccionar pago</option>
 
           <option *ngFor="let pago of pagosPendientes" [ngValue]="pago">
@@ -56,6 +50,19 @@
           <strong>{{ pagoSeleccionado.nombreCancha }}</strong>
         </div>
 
+        <div class="dato">
+          <span>Fecha de reserva</span>
+          <strong>{{ pagoSeleccionado.fechaInicio | date:'dd/MM/yyyy' }}</strong>
+        </div>
+
+        <div class="dato">
+          <span>Horario reservado</span>
+          <strong>
+            {{ pagoSeleccionado.fechaInicio | date:'HH:mm' }} -
+            {{ pagoSeleccionado.fechaFin | date:'HH:mm' }}
+          </strong>
+        </div>
+
         <div class="monto">
           <span>Total a pagar</span>
           <strong>S/ {{ pagoSeleccionado.monto | number:'1.2-2' }}</strong>
@@ -81,14 +88,8 @@
       <div class="campo" *ngIf="metodo === 'OTRO'">
         <label>Especificar medio de pago</label>
 
-        <input
-          type="text"
-          name="otroMetodo"
-          [(ngModel)]="otroMetodo"
-          placeholder="Ej. Banco de la Nación"
-          maxlength="50"
-          required
-        >
+        <input type="text" name="otroMetodo" [(ngModel)]="otroMetodo" placeholder="Ej. Banco de la Nación"
+          maxlength="50" required>
       </div>
 
       <div class="mensaje" *ngIf="mensaje">
@@ -100,11 +101,7 @@
           Volver
         </button>
 
-        <button
-          type="submit"
-          class="btn-guardar"
-          [disabled]="guardando || !pagoSeleccionado"
-        >
+        <button type="submit" class="btn-guardar" [disabled]="guardando || !pagoSeleccionado">
           {{ guardando ? 'Procesando...' : 'Confirmar pago' }}
         </button>
       </div>
@@ -122,28 +119,110 @@
 
     <div id="comprobante-imprimible">
 
+      <!-- ENCABEZADO -->
       <div class="comprobante-encabezado">
         <h2>SPORTCENTER</h2>
-        <p>Comprobante de pago</p>
-        <span>Pago completado</span>
+        <p>COMPROBANTE DE PAGO</p>
+
+        <span>PAGO COMPLETADO</span>
+
+        <small>
+          Comprobante N.º {{ comprobante.idPago }}
+        </small>
       </div>
 
-      <div class="comprobante-detalle">
+      <!-- CONTENIDO -->
+      <div class="comprobante-contenido">
 
-        <p><strong>N.º de comprobante:</strong> {{ comprobante.idPago }}</p>
-        <p><strong>Reserva:</strong> #{{ comprobante.idReserva }}</p>
-        <p><strong>Cliente:</strong> {{ comprobante.nombreCliente }}</p>
-        <p><strong>Cancha:</strong> {{ comprobante.nombreCancha }}</p>
-        <p><strong>Fecha:</strong> {{ comprobante.fechaPago | date:'dd/MM/yyyy HH:mm:ss' }}</p>
-        <p><strong>Método de pago:</strong> {{ comprobante.metodo }}</p>
+        <!-- INFORMACIÓN DEL CLIENTE -->
+        <section class="seccion-cliente">
 
+          <h3>INFORMACIÓN DEL CLIENTE</h3>
+
+          <div class="cliente-grid">
+
+            <div>
+              <span>Cliente</span>
+              <strong>{{ comprobante.nombreCliente }}</strong>
+            </div>
+
+            <div>
+              <span>N.º de reserva</span>
+              <strong>#{{ comprobante.idReserva }}</strong>
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- DETALLES DE LA RESERVA -->
+        <section class="seccion-reserva">
+
+          <h3>DETALLES DE LA RESERVA</h3>
+
+          <div class="reserva-datos">
+
+            <div class="reserva-fila">
+              <span>Cancha</span>
+              <strong>{{ comprobante.nombreCancha }}</strong>
+            </div>
+
+            <div class="reserva-fila">
+              <span>Fecha</span>
+              <strong>
+                {{ comprobante.fechaInicio | date:'dd/MM/yyyy' }}
+              </strong>
+            </div>
+
+          </div>
+
+          <div class="horario-reserva">
+
+            <span>HORARIO RESERVADO</span>
+
+            <strong>
+              {{ comprobante.fechaInicio | date:'HH:mm' }}
+              -
+              {{ comprobante.fechaFin | date:'HH:mm' }}
+            </strong>
+
+          </div>
+
+        </section>
+
+        <!-- DETALLES DEL PAGO -->
+        <section class="seccion-pago">
+
+          <h3>DETALLES DEL PAGO</h3>
+
+          <div class="pago-fila">
+            <span>Fecha de pago</span>
+            <strong>
+              {{ comprobante.fechaPago | date:'dd/MM/yyyy HH:mm' }}
+            </strong>
+          </div>
+
+          <div class="pago-fila">
+            <span>Método de pago</span>
+            <strong>{{ comprobante.metodo }}</strong>
+          </div>
+
+        </section>
+
+        <!-- TOTAL -->
         <div class="comprobante-total">
-          <span>Total pagado</span>
-          <strong>S/ {{ comprobante.monto | number:'1.2-2' }}</strong>
+
+          <span>TOTAL PAGADO</span>
+
+          <strong>
+            S/ {{ comprobante.monto | number:'1.2-2' }}
+          </strong>
+
         </div>
 
       </div>
 
+      <!-- PIE -->
       <div class="comprobante-pie">
         <p>Gracias por elegir SportCenter.</p>
         <p>Conserve este comprobante.</p>
@@ -151,7 +230,9 @@
 
     </div>
 
+    <!-- BOTONES -->
     <div class="acciones acciones-comprobante">
+
       <button type="button" class="btn-volver" (click)="volver()">
         Volver a pagos
       </button>
@@ -159,8 +240,10 @@
       <button type="button" class="btn-guardar" (click)="imprimir()">
         Imprimir comprobante
       </button>
+
     </div>
 
   </div>
+
 
 </div>

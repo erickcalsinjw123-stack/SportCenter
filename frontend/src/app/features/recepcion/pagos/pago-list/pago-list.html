@@ -1,65 +1,205 @@
-<div class="pagina">
+<div class="main-content">
 
-  <div class="encabezado">
+  <!-- ENCABEZADO -->
+  <header class="topbar">
     <div>
-      <h1>Gestión de pagos</h1>
+      <span class="breadcrumb">Recepción / Pagos</span>
+      <h1>Gestión de Pagos</h1>
       <p>Consulta y administra los pagos de las reservas.</p>
     </div>
 
-    <button class="btn-principal" (click)="procesarPago()">
-      + Procesar pago
-    </button>
-  </div>
+    <div class="user-info">
+      <div class="user-avatar">R</div>
+      <div>
+        <strong>Recepcionista</strong>
+        <small>Sport Center</small>
+      </div>
+    </div>
+  </header>
 
-  <div class="panel">
+  <!-- CONTENIDO PRINCIPAL -->
+  <section class="content-card">
 
-    <div class="filtros">
-      <input
-        type="text"
-        placeholder="Buscar por código, reserva, cliente o cancha..."
-        [(ngModel)]="busqueda"
-        (input)="filtrar()"
-      >
+    <div class="section-header">
+      <div>
+        <h2>Listado de pagos</h2>
+        <p>Consulta y administra los pagos registrados.</p>
+      </div>
 
-      <select
-        [(ngModel)]="filtroEstado"
-        (change)="filtrar()"
-      >
-        <option value="">Todos los estados</option>
-        <option value="PENDIENTE">Pendientes</option>
-        <option value="COMPLETADO">Completados</option>
-        <option value="CANCELADO">Cancelados</option>
-        <option value="RECHAZADO">Rechazados</option>
-        <option value="REEMBOLSADO">Reembolsados</option>
-      </select>
+      <button class="btn btn-add" (click)="procesarPago()">
+        + Procesar pago
+      </button>
     </div>
 
+    <!-- BÚSQUEDA Y FILTROS -->
+    <div class="toolbar">
+
+      <div class="search-box">
+        <span>⌕</span>
+        <input type="text" placeholder="Buscar por código, reserva, cliente o cancha..." [(ngModel)]="busqueda"
+          (input)="filtrar()">
+      </div>
+
+      <div class="filtros-select">
+        <select [(ngModel)]="filtroEstado" (change)="filtrar()">
+
+          <option value="">Todos los estados</option>
+          <option value="PENDIENTE">Pendientes</option>
+          <option value="COMPLETADO">Completados</option>
+          <option value="CANCELADO">Cancelados</option>
+        </select>
+      </div>
+
+      <div class="toolbar-actions">
+        <button class="btn-consultar" (click)="abrirConsultaGeneral()">
+          Consultar
+        </button>
+
+        <button class="btn-refresh" (click)="cargar()" [disabled]="cargando">
+          Actualizar
+        </button>
+      </div>
+
+    </div>
+
+    <!-- MENSAJES -->
     <div class="mensaje" *ngIf="mensaje">
       {{ mensaje }}
     </div>
 
-    <div class="cargando" *ngIf="cargando">
+    <div class="loading" *ngIf="cargando">
       Cargando pagos...
     </div>
 
-    <div class="tabla-contenedor" *ngIf="!cargando">
+    <!-- TABLA DE PAGOS -->
+    <div class="table-container" *ngIf="!cargando">
 
       <table>
         <thead>
           <tr>
-            <th>Código</th>
-            <th>Cliente</th>
-            <th>Cancha</th>
-            <th>Monto</th>
-            <th>Fecha de pago</th>
-            <th>Método</th>
-            <th>Estado</th>
+            <th>CÓDIGO</th>
+            <th>CLIENTE</th>
+            <th>CANCHA</th>
+            <th>MONTO</th>
+            <th>FECHA DE PAGO</th>
+            <th>MÉTODO</th>
+            <th>ESTADO</th>
           </tr>
         </thead>
 
         <tbody>
 
           <tr *ngFor="let pago of pagosFiltrados">
+
+            <td class="id-cell">
+              #{{ pago.idPago }}
+            </td>
+
+            <td class="name-cell">
+              {{ pago.nombreCliente }}
+            </td>
+
+            <td>
+              {{ pago.nombreCancha }}
+            </td>
+
+            <td>
+              S/ {{ pago.monto | number:'1.2-2' }}
+            </td>
+
+            <td>
+              <ng-container *ngIf="pago.fechaPago; else sinFecha">
+                {{ pago.fechaPago | date:'dd/MM/yyyy HH:mm' }}
+              </ng-container>
+
+              <ng-template #sinFecha>
+                Sin registrar
+              </ng-template>
+            </td>
+
+            <td>
+              {{ pago.metodo || 'Por definir' }}
+            </td>
+
+            <td>
+              <span class="estado" [class.pendiente]="pago.estado === 'PENDIENTE'"
+                [class.completado]="pago.estado === 'COMPLETADO'" [class.cancelado]="pago.estado === 'CANCELADO'">
+
+                {{ pago.estado }}
+
+              </span>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="pagosFiltrados.length === 0">
+            <td colspan="7" class="empty">
+              No se encontraron pagos.
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+    <!-- PIE DE TABLA -->
+    <div class="table-footer">
+      Total de pagos:
+      <strong>{{ pagosFiltrados.length }}</strong>
+    </div>
+
+  </section>
+</div>
+
+
+<!-- MODAL DE CONSULTA GENERAL -->
+<div class="modal-overlay" *ngIf="mostrarModalConsultaGeneral" (click)="cerrarConsultaGeneral()">
+
+  <section class="modal modal-consulta-general" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+
+    <div class="detail-icon">▤</div>
+
+    <h2>Consultar pagos</h2>
+
+    <p class="consulta-descripcion">
+      Información general de los pagos registrados.
+    </p>
+
+    <!-- FILTROS DEL MODAL -->
+    <div class="consulta-filtros">
+
+      <input type="text" placeholder="Buscar por código, cliente, cancha o método..." [(ngModel)]="busquedaConsulta">
+
+      <select [(ngModel)]="filtroEstadoConsulta">
+        <option value="">Todos los estados</option>
+        <option value="PENDIENTE">Pendientes</option>
+        <option value="COMPLETADO">Completados</option>
+        <option value="CANCELADO">Cancelados</option>
+      </select>
+
+    </div>
+
+    <!-- TABLA DEL MODAL -->
+    <div class="consulta-tabla-contenedor">
+
+      <table class="consulta-tabla">
+
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>CLIENTE</th>
+            <th>CANCHA</th>
+            <th>MONTO</th>
+            <th>FECHA</th>
+            <th>MÉTODO</th>
+            <th>ESTADO</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let pago of pagosConsultaFiltrados">
 
             <td>#{{ pago.idPago }}</td>
 
@@ -72,13 +212,9 @@
             </td>
 
             <td>
-              <ng-container *ngIf="pago.fechaPago; else sinFecha">
-                {{ pago.fechaPago | date:'dd/MM/yyyy HH:mm' }}
-              </ng-container>
-
-              <ng-template #sinFecha>
-                <span>Sin registrar</span>
-              </ng-template>
+              {{ pago.fechaPago
+              ? (pago.fechaPago | date:'dd/MM/yyyy HH:mm')
+              : 'Sin registrar' }}
             </td>
 
             <td>
@@ -86,30 +222,33 @@
             </td>
 
             <td>
-              <span
-                class="estado"
-                [class.pendiente]="pago.estado === 'PENDIENTE'"
-                [class.completado]="pago.estado === 'COMPLETADO'"
-                [class.rechazado]="pago.estado === 'RECHAZADO'"
-                [class.reembolsado]="pago.estado === 'REEMBOLSADO'"
-                [class.cancelado]="pago.estado === 'CANCELADO'"
-              >
-                {{ pago.estado }}
-              </span>
+              {{ pago.estado }}
             </td>
 
           </tr>
 
-          <tr *ngIf="pagosFiltrados.length === 0">
-            <td colspan="8" class="sin-resultados">
+          <tr *ngIf="pagosConsultaFiltrados.length === 0">
+            <td colspan="7" class="empty">
               No se encontraron pagos.
             </td>
           </tr>
 
         </tbody>
+
       </table>
 
     </div>
 
-  </div>
+    <!-- PIE DEL MODAL -->
+    <div class="consulta-footer">
+      Total de pagos:
+      <strong>{{ pagosConsultaFiltrados.length }}</strong>
+    </div>
+
+    <button class="btn-confirm close-detail" (click)="cerrarConsultaGeneral()">
+      Cerrar
+    </button>
+
+  </section>
+
 </div>

@@ -14,6 +14,7 @@ public interface ReservaDAO extends JpaRepository<Reserva, Integer> {
     List<Reserva> findByEstado(String estado);
 
     boolean existsByIdUsuario(Integer idUsuario);
-    
+
     long countByIdCancha(Integer idCancha);
+
 }
